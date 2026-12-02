@@ -29,3 +29,197 @@
   --study-hover: #27272a;
   --study-shadow: none;
 }
+
+/* ========================================
+   CodeBlock — Design tokens
+======================================== */
+
+.study-code {
+  --code-surface: #fafafa;
+  --code-toolbar: #f4f4f5;
+  --code-terminal: #f7f8fa;
+  --code-foreground: #09090b;
+  --code-muted: #71717a;
+  --code-hover: #e4e4e7;
+
+  /* Syntax highlighting */
+  --code-keyword: #9333ea;
+  --code-type: #1d4ed8;
+  --code-function: #0e7490;
+  --code-string: #15803d;
+  --code-number: #b45309;
+  --code-comment: #71717a;
+
+  color: var(--code-foreground);
+  background: var(--code-surface);
+}
+
+.dark .study-code {
+  --code-surface: #111113;
+  --code-toolbar: #1c1c20;
+  --code-terminal: #0d1117;
+  --code-foreground: #fafafa;
+  --code-muted: #9696a1;
+  --code-hover: #303036;
+
+  /* Syntax highlighting */
+  --code-keyword: #c4a7ff;
+  --code-type: #93c5fd;
+  --code-function: #67e8f9;
+  --code-string: #86efac;
+  --code-number: #fdba74;
+  --code-comment: #9696a1;
+}
+
+/* ========================================
+   Component appearance
+======================================== */
+
+.study-code-toolbar {
+  background: var(--code-toolbar);
+  color: var(--code-foreground);
+}
+
+.study-code-editor {
+  background: var(--code-surface);
+  scrollbar-width: thin;
+}
+
+.study-code-output {
+  background: var(--code-terminal);
+  color: var(--code-foreground);
+  scrollbar-width: thin;
+}
+
+.study-code-icon {
+  color: var(--code-type);
+}
+
+.study-code-muted {
+  color: var(--code-muted);
+}
+
+.study-code .study-code-copy {
+  color: var(--code-muted);
+}
+
+.study-code .study-code-copy:hover {
+  background: var(--code-hover);
+  color: var(--code-foreground);
+}
+
+/* ========================================
+   Code typography
+======================================== */
+
+.study-code-source,
+.study-code-output {
+  font-family:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.study-code pre,
+.study-code code {
+  font-family: inherit;
+  line-height: inherit;
+  white-space: pre;
+}
+
+.study-code-source pre,
+.study-code-source code {
+  font-size: inherit;
+}
+
+.study-code-content::after {
+  content: "\200b";
+}
+
+/* Line numbers retain the exact same line
+   height as the source code. */
+
+.study-code .study-code-numbers {
+  min-width: 40px;
+  padding-left: 10px;
+  padding-right: 15px;
+  color: var(--code-muted);
+  font-size: 11px;
+  line-height: 19.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   Syntax highlighting
+======================================== */
+
+.study-code .hljs-keyword,
+.study-code .hljs-meta,
+.study-code .hljs-selector-tag {
+  color: var(--code-keyword);
+}
+
+.study-code .hljs-type,
+.study-code .hljs-class,
+.study-code .hljs-title.class_,
+.study-code .hljs-built_in {
+  color: var(--code-type);
+}
+
+.study-code .hljs-function,
+.study-code .hljs-title.function_ {
+  color: var(--code-function);
+}
+
+.study-code .hljs-string,
+.study-code .hljs-meta .hljs-string,
+.study-code .hljs-regexp,
+.study-code .hljs-template-variable {
+  color: var(--code-string);
+}
+
+.study-code .hljs-number,
+.study-code .hljs-literal,
+.study-code .hljs-symbol,
+.study-code .hljs-constant {
+  color: var(--code-number);
+}
+
+.study-code .hljs-comment,
+.study-code .hljs-quote,
+.study-code .hljs-doctag {
+  color: var(--code-comment);
+}
+
+.study-code .hljs-attr,
+.study-code .hljs-attribute,
+.study-code .hljs-property {
+  color: var(--code-function);
+}
+
+/* ========================================
+   Keyboard accessibility
+======================================== */
+
+.study-code-editor:focus-visible,
+.study-code-output:focus-visible {
+  outline: 2px solid var(--code-type);
+  outline-offset: -2px;
+}
+
+/* ========================================
+   Mobile responsiveness
+======================================== */
+
+@media (max-width: 640px) {
+  .study-code .study-code-numbers {
+    min-width: 30px;
+    padding-left: 6px;
+    padding-right: 10px;
+  }
+}
