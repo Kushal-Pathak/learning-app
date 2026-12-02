@@ -14,12 +14,13 @@ import {
   StudyTable,
   StudyList,
   StudyAccordion,
+  StudyQuiz,
 } from "@/components/learning";
 
 import { Button } from "@/components/ui/button";
 
 // ========================================
-// Sample lessons
+// Sample lesson data
 // ========================================
 
 const lessons = [
@@ -48,7 +49,7 @@ double pi = 3.14159265;`,
     description:
       "Understand how data flows between a program and input or output devices.",
     heading: "What is a stream?",
-    body: "A stream is a logical sequence of data flowing between a program and a source or destination, such as a keyboard, screen or file.",
+    body: "A stream is a logical sequence of data flowing between a program and a source or destination.",
     code: `#include <stdio.h>
 
 int main(void) {
@@ -101,17 +102,15 @@ int main(void) {
     code: `#include <stdio.h>
 
 int main(void) {
-    int ch;
+    int ch = getchar();
 
-    printf("Enter a character: ");
-    ch = getchar();
-
-    putchar(ch);
+    if (ch != EOF) {
+        putchar(ch);
+    }
 
     return 0;
 }`,
-    output: `Enter a character: A
-A`,
+    output: "A",
   },
   {
     id: "revision",
@@ -121,7 +120,20 @@ A`,
     topic: "3.4",
     description: "Test your understanding before revealing the answers.",
     heading: "Practice and revise",
-    body: "Try answering every question independently. Reveal the answer when you are ready to check your understanding.",
+    body: "Try answering each question independently before revealing its solution.",
+    code: "",
+    output: undefined,
+  },
+  {
+    id: "quiz",
+    title: "MCQ practice",
+    href: "#quiz",
+    unit: "03",
+    topic: "3.5",
+    description:
+      "Test your knowledge through multiple-choice questions with detailed explanations.",
+    heading: "Check your knowledge",
+    body: "Select the best answer for each question. After submission, review the explanation to understand why the answer is correct.",
     code: "",
     output: undefined,
   },
@@ -189,7 +201,7 @@ const paragraphClass =
   "text-[15px] leading-[1.75] text-[color:var(--study-description)]";
 
 // ========================================
-// Reusable sample content
+// Reusable sample tables
 // ========================================
 
 function FormatSpecifierTable() {
@@ -201,7 +213,7 @@ function FormatSpecifierTable() {
         [
           <code>%f</code>,
           <code>double</code>,
-          "Floating-point number",
+          "Floating-point",
           3.5,
           "3.500000",
         ],
@@ -285,7 +297,6 @@ function StandardStreamsTable() {
 function RevisionQuestions() {
   return (
     <div className="min-w-0 space-y-2.5">
-      {/* Simple text answer */}
       <StudyAccordion number={1} question="What is a stream in C programming?">
         <p>
           A <strong>stream</strong> is a logical sequence of data flowing
@@ -293,13 +304,10 @@ function RevisionQuestions() {
         </p>
       </StudyAccordion>
 
-      {/* Answer containing a list */}
       <StudyAccordion
         number={2}
         question="What are the three standard streams in C?"
       >
-        <p>C provides three standard streams:</p>
-
         <StudyList
           items={[
             <>
@@ -317,14 +325,13 @@ function RevisionQuestions() {
         <StandardStreamsTable />
       </StudyAccordion>
 
-      {/* Answer containing a complete program */}
       <StudyAccordion
         number={3}
         question="Write a C program to add two integers."
       >
         <p>
           Declare two integer variables, calculate their sum and display the
-          result using printf().
+          result.
         </p>
 
         <CodeBlock
@@ -335,9 +342,8 @@ function RevisionQuestions() {
 int main(void) {
     int a = 10;
     int b = 20;
-    int sum = a + b;
 
-    printf("Sum = %d\\n", sum);
+    printf("Sum = %d", a + b);
 
     return 0;
 }`}
@@ -348,27 +354,24 @@ int main(void) {
           type="ordered"
           items={[
             "Declare two integer variables.",
-            "Add the values using the addition operator.",
-            "Store the result in another variable.",
+            "Add the values using the + operator.",
             "Display the result using printf().",
           ]}
         />
       </StudyAccordion>
 
-      {/* Answer containing a comparison table */}
       <StudyAccordion
         number={4}
-        question="Differentiate between formatted and unformatted input and output."
+        question="Differentiate between formatted and unformatted I/O."
       >
         <ComparisonTable />
 
         <StudyCard
           title="Key difference"
-          description="Formatted I/O supports control over data representation, while unformatted I/O directly processes characters or strings."
+          description="Formatted I/O supports formatting and type conversions, whereas unformatted I/O directly processes characters or strings."
         />
       </StudyAccordion>
 
-      {/* Answer containing multiple components */}
       <StudyAccordion
         number={5}
         question={
@@ -379,7 +382,7 @@ int main(void) {
       >
         <p>
           The address operator provides the memory address of a variable so that
-          scanf() can store the converted input at that location.
+          scanf() can store the converted input value there.
         </p>
 
         <CodeBlock
@@ -387,64 +390,205 @@ int main(void) {
           code={`int age;
 scanf("%d", &age);`}
         />
-
-        <StudyCard
-          title="Remember"
-          description="Character arrays used for string input normally provide a suitable pointer without the address operator."
-        />
       </StudyAccordion>
+    </div>
+  );
+}
 
-      {/* Output prediction */}
-      <StudyAccordion
+// ========================================
+// StudyQuiz showcase
+// ========================================
+
+function QuizQuestions() {
+  return (
+    <div className="min-w-0 space-y-5">
+      {/* Quiz 1: Basic text question */}
+
+      <StudyQuiz
+        number={1}
+        question="Which function is used to display formatted output in C?"
+        options={[
+          { id: "a", label: <code>scanf()</code> },
+          { id: "b", label: <code>printf()</code> },
+          { id: "c", label: <code>getchar()</code> },
+          { id: "d", label: <code>fgets()</code> },
+        ]}
+        correctOptionId="b"
+        explanation={
+          <p>
+            The <code>printf()</code> function is used to display formatted
+            output on the standard output stream.
+          </p>
+        }
+      />
+
+      {/* Quiz 2: Code-based question */}
+
+      <StudyQuiz
+        number={2}
+        question={
+          <>
+            <p>What will be the output of the following C statement?</p>
+
+            <CodeBlock
+              language="c"
+              code={'printf("%d", 17 % 5);'}
+              showCopyButton={false}
+              showLineNumbers={false}
+            />
+          </>
+        }
+        options={[
+          { id: "a", label: "3" },
+          { id: "b", label: "2" },
+          { id: "c", label: "5" },
+          { id: "d", label: "0" },
+        ]}
+        correctOptionId="b"
+        explanation={
+          <>
+            <p>
+              The remainder operator <code>%</code> returns the remainder of
+              integer division.
+            </p>
+
+            <StudyList
+              items={[
+                "Dividend = 17",
+                "Divisor = 5",
+                "Quotient = 3",
+                "Remainder = 2",
+              ]}
+            />
+
+            <CodeBlock
+              language="text"
+              code={`17 = (5 × 3) + 2
+
+17 % 5 = 2`}
+              showCopyButton={false}
+              showLineNumbers={false}
+            />
+          </>
+        }
+      />
+
+      {/* Quiz 3: Long answer options */}
+
+      <StudyQuiz
+        number={3}
+        question="Why is the address operator (&) required when reading an integer variable using scanf()?"
+        options={[
+          {
+            id: "a",
+            label: "It converts an integer into a floating-point value.",
+          },
+          {
+            id: "b",
+            label: "It displays the memory address on the screen.",
+          },
+          {
+            id: "c",
+            label:
+              "It provides the memory address where the converted input value should be stored.",
+          },
+          {
+            id: "d",
+            label: "It increases the memory allocated to the variable.",
+          },
+        ]}
+        correctOptionId="c"
+        explanation={
+          <>
+            <p>
+              scanf() requires a pointer to the destination object. The address
+              operator supplies that pointer for an ordinary integer variable.
+            </p>
+
+            <CodeBlock
+              language="c"
+              code={`int age;
+scanf("%d", &age);`}
+            />
+
+            <StudyCard
+              title="Remember"
+              description="Without the correct destination pointer, scanf() cannot safely store the converted value."
+            />
+          </>
+        }
+      />
+
+      {/* Quiz 4: Explanation with a table */}
+
+      <StudyQuiz
+        number={4}
+        question="Which standard stream is used for normal program output?"
+        options={[
+          { id: "a", label: <code>stdin</code> },
+          { id: "b", label: <code>stdout</code> },
+          { id: "c", label: <code>stderr</code> },
+        ]}
+        correctOptionId="b"
+        explanation={
+          <>
+            <p>The stdout stream is used for normal program output.</p>
+
+            <StandardStreamsTable />
+          </>
+        }
+      />
+
+      {/* Quiz 5: Formatted answer options */}
+
+      <StudyQuiz
+        number={5}
+        question="Which format specifier displays a floating-point number with exactly two digits after the decimal point?"
+        options={[
+          { id: "a", label: <code>%2f</code> },
+          { id: "b", label: <code>%.2f</code> },
+          { id: "c", label: <code>%d</code> },
+          { id: "d", label: <code>%f2</code> },
+        ]}
+        correctOptionId="b"
+        explanation={
+          <>
+            <p>
+              The precision specification <code>.2</code> tells printf() to
+              display two digits after the decimal point when used with the f
+              conversion.
+            </p>
+
+            <CodeBlock
+              language="c"
+              code={`double pi = 3.14159;
+
+printf("%.2f", pi);`}
+              output="3.14"
+            />
+          </>
+        }
+      />
+
+      {/* Quiz 6: Two options and retry disabled */}
+
+      <StudyQuiz
         number={6}
-        question="What is the output of the following operation: 15 % 4?"
-      >
-        <CodeBlock
-          language="c"
-          code={`int x = 15;
-int y = 4;
-
-printf("%d", x % y);`}
-          output="3"
-        />
-
-        <p>
-          The remainder operator returns the remainder after integer division.
-          Dividing 15 by 4 gives a quotient of 3 and a remainder of 3.
-        </p>
-      </StudyAccordion>
-
-      {/* Nested components */}
-      <StudyAccordion
-        number={7}
-        question="Explain commonly used input and output functions."
-      >
-        <StudyList
-          type="ordered"
-          items={[
-            <>
-              <strong>Formatted I/O</strong>
-
-              <StudyList
-                items={[<code>printf()</code>, <code>scanf()</code>]}
-              />
-            </>,
-            <>
-              <strong>Unformatted I/O</strong>
-
-              <StudyList
-                items={[
-                  <code>getchar()</code>,
-                  <code>putchar()</code>,
-                  <code>puts()</code>,
-                ]}
-              />
-            </>,
-          ]}
-        />
-
-        <FormatSpecifierTable />
-      </StudyAccordion>
+        question="The printf() function is declared in which header file?"
+        options={[
+          {
+            id: "stdio",
+            label: <code>{"<stdio.h>"}</code>,
+          },
+          {
+            id: "stdlib",
+            label: <code>{"<stdlib.h>"}</code>,
+          },
+        ]}
+        correctOptionId="stdio"
+        explanation="The stdio.h header declares standard input and output functions, including printf() and scanf()."
+        allowRetry={false}
+      />
     </div>
   );
 }
@@ -460,6 +604,7 @@ export default function App() {
   const [answerOpen, setAnswerOpen] = useState(false);
 
   // Apply and persist theme.
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
 
@@ -473,6 +618,7 @@ export default function App() {
   }, [theme]);
 
   // Handle hash-based navigation.
+
   useEffect(() => {
     const update = () => {
       setPage(getPage());
@@ -518,7 +664,7 @@ export default function App() {
           <div className="min-w-0 space-y-6">
             <StudyCard
               title="About this course"
-              description="Learn the fundamentals of C programming through explanations, practical examples, comparison tables and revision exercises."
+              description="Learn C programming through structured explanations, examples, comparison tables, revision questions and interactive quizzes."
             />
 
             <StudyList
@@ -547,20 +693,8 @@ export default function App() {
               />
             ))}
 
-            <StudyList
-              type="ordered"
-              title="Steps to execute a C program"
-              items={[
-                "Write the source code.",
-                "Save the file with a .c extension.",
-                "Compile the source code.",
-                "Link the object code.",
-                "Execute the program.",
-              ]}
-            />
-
             <StudyAccordion
-              question="How should I use this learning platform?"
+              question="How should I use this platform?"
               defaultOpen
               showAnswerLabel={false}
               showLabel="Show guide"
@@ -573,7 +707,8 @@ export default function App() {
                   "Read the explanation carefully.",
                   "Study the programming examples.",
                   "Practice the revision questions.",
-                  "Reveal answers to check your understanding.",
+                  "Attempt the multiple-choice quizzes.",
+                  "Review the explanations for each answer.",
                 ]}
               />
             </StudyAccordion>
@@ -584,7 +719,7 @@ export default function App() {
       )}
 
       {/* ========================================
-          LESSON PAGE
+          LESSON CONTENT
       ======================================== */}
 
       {lesson && (
@@ -604,10 +739,12 @@ export default function App() {
           />
 
           <div key={lesson.id} className="min-w-0 space-y-6">
-            {/* Concept explanation */}
+            {/* Basic StudyCard */}
+
             <StudyCard title={lesson.heading} description={lesson.body} />
 
-            {/* Example program */}
+            {/* Basic CodeBlock */}
+
             {lesson.code && (
               <section className="min-w-0 space-y-3">
                 <h2 className={headingClass}>Example</h2>
@@ -652,8 +789,9 @@ export default function App() {
                         "Double-precision floating-point",
                         <code>3.14159</code>,
                       ],
+                      [<code>void</code>, "—", "No value", "—"],
                     ]}
-                    caption="Sizes are typical and may vary depending on the system."
+                    caption="These sizes are typical and may vary by system."
                   />
                 </section>
 
@@ -664,8 +802,8 @@ export default function App() {
                       <strong>Integer:</strong> Stores whole numbers.
                     </>,
                     <>
-                      <strong>Floating-point:</strong> Stores numbers with
-                      fractional parts.
+                      <strong>Floating-point:</strong> Represents real numbers
+                      with limited precision.
                     </>,
                     <>
                       <strong>Character:</strong> Stores character values.
@@ -673,25 +811,31 @@ export default function App() {
                   ]}
                 />
 
-                <section className="space-y-3">
-                  <h2 className={headingClass}>Check your understanding</h2>
+                <StudyAccordion question="What is the difference between int and float?">
+                  <p>
+                    int represents whole numbers, whereas float represents
+                    floating-point numbers with limited precision.
+                  </p>
 
-                  <StudyAccordion
-                    number={1}
-                    question="What is the difference between int and float?"
-                  >
-                    <p>
-                      The int type represents whole numbers, while float
-                      represents floating-point numbers with limited precision.
-                    </p>
-
-                    <CodeBlock
-                      language="c"
-                      code={`int age = 25;
+                  <CodeBlock
+                    language="c"
+                    code={`int age = 25;
 float price = 25.5f;`}
-                    />
-                  </StudyAccordion>
-                </section>
+                  />
+                </StudyAccordion>
+
+                <StudyQuiz
+                  number={1}
+                  question="Which data type is suitable for storing a value such as 25.5?"
+                  options={[
+                    { id: "a", label: <code>int</code> },
+                    { id: "b", label: <code>char</code> },
+                    { id: "c", label: <code>float</code> },
+                    { id: "d", label: <code>void</code> },
+                  ]}
+                  correctOptionId="c"
+                  explanation="The float data type can represent floating-point numbers, including values with fractional parts."
+                />
               </>
             )}
 
@@ -724,20 +868,33 @@ float price = 25.5f;`}
                   ]}
                 />
 
-                <StudyAccordion question="Is a stream always connected to a keyboard or screen?">
+                <StudyAccordion question="Is a stream always connected to a physical device?">
                   No. Streams can also be associated with files, pipes and other
-                  input or output destinations.
+                  sources or destinations.
                 </StudyAccordion>
+
+                <StudyQuiz
+                  question="Which stream is normally used for receiving input?"
+                  options={[
+                    { id: "a", label: "stdout" },
+                    { id: "b", label: "stdin" },
+                    { id: "c", label: "stderr" },
+                  ]}
+                  correctOptionId="b"
+                  explanation="stdin is the standard input stream through which a program receives input data."
+                />
               </>
             )}
 
             {/* ========================================
-                FORMATTED I/O — Component showcase
+                FORMATTED I/O
+                Complete component showcase
             ======================================== */}
 
             {lesson.id === "formatted" && (
               <>
                 {/* Formatted bullet points */}
+
                 <StudyList
                   title="Features of formatted I/O"
                   items={[
@@ -760,22 +917,24 @@ float price = 25.5f;`}
                   ]}
                 />
 
-                {/* Wide responsive table */}
+                {/* Responsive reference table */}
+
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Common format specifiers</h2>
 
                   <p className={paragraphClass}>
-                    These format specifiers are commonly used with the printf()
-                    function.
+                    These format specifiers determine how printf() displays
+                    values.
                   </p>
 
                   <FormatSpecifierTable />
                 </section>
 
                 {/* Numbered list */}
+
                 <StudyList
-                  type="ordered"
                   title="How to use printf()"
+                  type="ordered"
                   items={[
                     <>
                       Include the <code>&lt;stdio.h&gt;</code> header file.
@@ -788,6 +947,7 @@ float price = 25.5f;`}
                 />
 
                 {/* Code without output */}
+
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>General syntax</h2>
 
@@ -798,7 +958,8 @@ float price = 25.5f;`}
                   />
                 </section>
 
-                {/* Multiline output */}
+                {/* Multiline code and output */}
+
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Printing multiple values</h2>
 
@@ -816,6 +977,7 @@ Marks: 85.5`}
                 </section>
 
                 {/* Nested lists */}
+
                 <StudyList
                   title="Types of I/O functions"
                   type="ordered"
@@ -842,6 +1004,7 @@ Marks: 85.5`}
                 />
 
                 {/* Comparison table */}
+
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>
                     Formatted vs. unformatted I/O
@@ -851,6 +1014,7 @@ Marks: 85.5`}
                 </section>
 
                 {/* List inside StudyCard */}
+
                 <StudyCard
                   title="Common mistakes"
                   description={
@@ -865,7 +1029,8 @@ Marks: 85.5`}
                   }
                 />
 
-                {/* State-controlled output */}
+                {/* State-controlled program output */}
+
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Predict the output</h2>
 
@@ -892,43 +1057,32 @@ printf("%d", x % y);`}
                   </Button>
                 </section>
 
-                {/* ========================================
-                    STUDY ACCORDION SHOWCASE
-                ======================================== */}
+                {/* StudyAccordion showcase */}
 
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Revision questions</h2>
 
                   <p className={paragraphClass}>
-                    Try answering each question yourself before revealing the
-                    answer.
+                    Try answering each question before revealing its solution.
                   </p>
 
                   <RevisionQuestions />
                 </section>
 
                 {/* Customized accordion labels */}
+
                 <StudyAccordion
                   question="Need a hint for understanding format specifiers?"
                   showLabel="Show hint"
                   hideLabel="Hide hint"
                   showAnswerLabel={false}
                 >
-                  <p>
-                    Think of a format specifier as an instruction that tells
-                    printf() how to interpret and display a value.
-                  </p>
-
-                  <StudyList
-                    items={[
-                      "%d represents decimal integers.",
-                      "%f represents floating-point values.",
-                      "%c represents a character.",
-                    ]}
-                  />
+                  Think of a format specifier as an instruction that tells
+                  printf() how to interpret and display a value.
                 </StudyAccordion>
 
                 {/* Controlled accordion */}
+
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Practice exercise</h2>
 
@@ -952,9 +1106,8 @@ printf("%d", x % y);`}
 int main(void) {
     int length = 10;
     int width = 5;
-    int area = length * width;
 
-    printf("Area = %d", area);
+    printf("Area = %d", length * width);
 
     return 0;
 }`}
@@ -963,8 +1116,8 @@ int main(void) {
                   </StudyAccordion>
 
                   <Button
-                    size="sm"
                     variant="outline"
+                    size="sm"
                     onClick={() => setAnswerOpen((previous) => !previous)}
                   >
                     {answerOpen ? "Close solution" : "Open solution"}
@@ -972,18 +1125,69 @@ int main(void) {
                 </section>
 
                 {/* Continued numbering */}
+
                 <StudyList
                   title="Additional practice questions"
                   type="ordered"
-                  start={8}
+                  start={6}
                   items={[
                     "Explain the purpose of scanf().",
                     "Write a program to calculate the average of three numbers.",
-                    "Explain the difference between %d and %f.",
+                    "Differentiate between %d and %f.",
                   ]}
                 />
 
+                {/* ========================================
+                    StudyQuiz showcase
+                ======================================== */}
+
+                <section className="min-w-0 space-y-4">
+                  <div className="space-y-2">
+                    <h2 className={headingClass}>Check your understanding</h2>
+
+                    <p className={paragraphClass}>
+                      Select the correct answer and review the explanation after
+                      submitting your response.
+                    </p>
+                  </div>
+
+                  <QuizQuestions />
+                </section>
+
+                {/* Quiz inside accordion */}
+
+                <StudyAccordion
+                  question="Ready for an additional challenge?"
+                  showLabel="Show question"
+                  hideLabel="Hide question"
+                  showAnswerLabel={false}
+                >
+                  <StudyQuiz
+                    question={
+                      <>
+                        <p>Predict the output.</p>
+
+                        <CodeBlock
+                          language="c"
+                          code={'printf("%d", 10 / 3);'}
+                          showCopyButton={false}
+                          showLineNumbers={false}
+                        />
+                      </>
+                    }
+                    options={[
+                      { id: "a", label: "3.33" },
+                      { id: "b", label: "3" },
+                      { id: "c", label: "4" },
+                      { id: "d", label: "1" },
+                    ]}
+                    correctOptionId="b"
+                    explanation="Both operands are integers, so integer division is performed. The fractional part is discarded, resulting in 3."
+                  />
+                </StudyAccordion>
+
                 {/* Summary */}
+
                 <StudyCard
                   title="Key takeaways"
                   description={
@@ -1041,17 +1245,11 @@ int main(void) {
                   ]}
                 />
 
-                <StudyAccordion question="What is the difference between getchar() and putchar()?">
+                <StudyAccordion question="Differentiate between getchar() and putchar().">
                   <StudyList
                     items={[
-                      <>
-                        <code>getchar()</code> reads a character from standard
-                        input.
-                      </>,
-                      <>
-                        <code>putchar()</code> writes a character to standard
-                        output.
-                      </>,
+                      "getchar() reads a character from standard input.",
+                      "putchar() writes a character to standard output.",
                     ]}
                   />
 
@@ -1065,6 +1263,30 @@ if (ch != EOF) {
                     output="A"
                   />
                 </StudyAccordion>
+
+                <StudyQuiz
+                  question="Which function reads a single character from standard input?"
+                  options={[
+                    {
+                      id: "a",
+                      label: <code>putchar()</code>,
+                    },
+                    {
+                      id: "b",
+                      label: <code>printf()</code>,
+                    },
+                    {
+                      id: "c",
+                      label: <code>getchar()</code>,
+                    },
+                    {
+                      id: "d",
+                      label: <code>puts()</code>,
+                    },
+                  ]}
+                  correctOptionId="c"
+                  explanation="getchar() reads the next character from stdin, returning its value as an int or EOF when appropriate."
+                />
               </>
             )}
 
@@ -1082,11 +1304,27 @@ if (ch != EOF) {
                 />
               </>
             )}
+
+            {/* ========================================
+                DEDICATED MCQ PAGE
+            ======================================== */}
+
+            {lesson.id === "quiz" && (
+              <>
+                <QuizQuestions />
+
+                <StudyCard
+                  title="Keep practicing"
+                  description="Review the explanations for both correct and incorrect responses. Understanding the reasoning is more valuable than memorizing the answer."
+                />
+              </>
+            )}
           </div>
 
           {/* Previous and next lesson */}
+
           <LessonNavigation
-            previous={lessons[index - 1]}
+            previous={index > 0 ? lessons[index - 1] : undefined}
             next={lessons[index + 1]}
           />
         </>

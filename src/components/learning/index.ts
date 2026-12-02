@@ -12,3 +12,7 @@ export type { StudyListProps } from "./study-list";
 
 export { StudyAccordion } from "./study-accordion";
 export type { StudyAccordionProps } from "./study-accordion";
+
+export { StudyQuiz } from "./study-quiz";
+
+export type { StudyQuizProps, QuizOption, QuizResult } from "./study-quiz";
