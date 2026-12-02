@@ -223,3 +223,189 @@
     padding-right: 10px;
   }
 }
+
+/* ========================================
+   StudyTable — Design tokens
+======================================== */
+
+.study-table {
+  --table-surface: var(--study-surface);
+  --table-heading: var(--study-heading);
+  --table-body: var(--study-description);
+  --table-border: var(--study-border);
+  --table-muted: #71717a;
+
+  --table-header: #f4f4f5;
+  --table-hover: #fafafa;
+
+  --table-code-background: #f4f4f5;
+  --table-code-text: #1d4ed8;
+}
+
+.dark .study-table {
+  --table-muted: #a1a1aa;
+
+  --table-header: #222226;
+  --table-hover: #202024;
+
+  --table-code-background: #27272a;
+  --table-code-text: #bfdbfe;
+}
+
+/* ========================================
+   Table container
+======================================== */
+
+.study-table-container {
+  background: var(--table-surface);
+  border-color: var(--table-border);
+}
+
+.study-table-scroll {
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+
+.study-table-scroll:focus-visible {
+  outline: 2px solid var(--table-code-text);
+  outline-offset: -2px;
+}
+
+.study-table-content {
+  table-layout: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   Table headings
+======================================== */
+
+.study-table thead {
+  background: var(--table-header);
+}
+
+.study-table thead tr,
+.study-table thead tr:hover {
+  background: var(--table-header);
+}
+
+.study-table thead th {
+  height: auto;
+  padding: 12px 16px;
+
+  color: var(--table-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  border-bottom: 1px solid var(--table-border);
+}
+
+/* ========================================
+   Table rows and cells
+======================================== */
+
+.study-table tbody tr {
+  background: transparent;
+  border: 0;
+}
+
+.study-table tbody td {
+  padding: 12px 16px;
+
+  color: var(--table-body);
+
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  text-align: left;
+  vertical-align: top;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  border-bottom: 1px solid var(--table-border);
+}
+
+.study-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.study-table tbody tr:hover {
+  background: var(--table-hover);
+}
+
+.study-table tbody td:first-child {
+  font-weight: 500;
+}
+
+/* ========================================
+   Inline code
+======================================== */
+
+.study-table td code,
+.study-table th code {
+  padding: 2px 5px;
+
+  background: var(--table-code-background);
+  color: var(--table-code-text);
+
+  border-radius: 4px;
+
+  font-family:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   Links
+======================================== */
+
+.study-table td a {
+  color: var(--table-code-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ========================================
+   Caption, scroll hint and empty state
+======================================== */
+
+.study-table-hint,
+.study-table-caption {
+  color: var(--table-muted);
+}
+
+.study-table tbody td.study-table-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--table-muted);
+  font-weight: 400;
+}
+
+/* ========================================
+   Mobile responsiveness
+======================================== */
+
+@media (max-width: 640px) {
+  .study-table thead th {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .study-table tbody td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
