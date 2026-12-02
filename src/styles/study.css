@@ -409,3 +409,163 @@
     font-size: 13px;
   }
 }
+
+/* ========================================
+   StudyList — Design tokens
+======================================== */
+
+.study-list {
+  --list-heading: var(--study-heading);
+  --list-body: var(--study-description);
+  --list-marker: #52525b;
+  --list-code-background: #f4f4f5;
+  --list-code-text: #1d4ed8;
+}
+
+.dark .study-list {
+  --list-marker: #a1a1aa;
+  --list-code-background: #27272a;
+  --list-code-text: #bfdbfe;
+}
+
+/* ========================================
+   Typography
+======================================== */
+
+.study-list-title {
+  color: var(--list-heading);
+}
+
+.study-list > ol,
+.study-list > ul {
+  margin: 0;
+  padding-inline-start: 24px;
+
+  color: var(--list-body);
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75;
+
+  list-style-position: outside;
+}
+
+/* ========================================
+   List markers
+======================================== */
+
+.study-list > ol {
+  list-style-type: decimal;
+}
+
+.study-list > ul {
+  list-style-type: disc;
+}
+
+.study-list > ol > li::marker,
+.study-list > ul > li::marker {
+  color: var(--list-marker);
+}
+
+.study-list > ol > li::marker {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   List item spacing
+======================================== */
+
+.study-list > ol > li,
+.study-list > ul > li {
+  padding-inline-start: 5px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.study-list > ol > li:last-child,
+.study-list > ul > li:last-child {
+  margin-bottom: 0;
+}
+
+/* ========================================
+   Formatted content
+======================================== */
+
+.study-list strong,
+.study-list b {
+  color: var(--list-heading);
+  font-weight: 600;
+}
+
+.study-list a {
+  color: var(--list-code-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.study-list code {
+  padding: 2px 5px;
+
+  background: var(--list-code-background);
+  color: var(--list-code-text);
+
+  border-radius: 4px;
+
+  font-family:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  font-size: 13px;
+}
+
+/* ========================================
+   Nested lists
+======================================== */
+
+.study-list .study-list {
+  margin-top: 6px;
+}
+
+.study-list .study-list > ol,
+.study-list .study-list > ul {
+  padding-inline-start: 22px;
+}
+
+.study-list .study-list > ul {
+  list-style-type: circle;
+}
+
+.study-list .study-list .study-list > ul {
+  list-style-type: square;
+}
+
+.study-list .study-list > ol > li,
+.study-list .study-list > ul > li {
+  margin-bottom: 4px;
+}
+
+.study-list .study-list > ol > li:last-child,
+.study-list .study-list > ul > li:last-child {
+  margin-bottom: 0;
+}
+
+/* ========================================
+   Mobile responsiveness
+======================================== */
+
+@media (max-width: 767px) {
+  .study-list > ol,
+  .study-list > ul {
+    padding-inline-start: 21px;
+  }
+
+  .study-list > ol > li,
+  .study-list > ul > li {
+    padding-inline-start: 3px;
+  }
+
+  .study-list .study-list > ol,
+  .study-list .study-list > ul {
+    padding-inline-start: 19px;
+  }
+}

@@ -8,19 +8,42 @@ import {
   type Theme,
 } from "@/components/layout";
 
-import { StudyCard, CodeBlock, StudyTable } from "@/components/learning";
+import {
+  StudyCard,
+  CodeBlock,
+  StudyTable,
+  StudyList,
+} from "@/components/learning";
 
 import { Button } from "@/components/ui/button";
 
 // ========================================
-// Sample course content
+// Sample lesson data
 // ========================================
 
 const lessons = [
   {
+    id: "datatypes",
+    title: "Data types in C",
+    href: "#datatypes",
+    unit: "02",
+    topic: "2.1",
+    description:
+      "Understand the different types of data used in C programming.",
+    heading: "What is a data type?",
+    body: "A data type specifies the kind of value a variable can store, its representation and the operations that can be performed on it.",
+    code: `int age = 25;
+float marks = 85.5f;
+char grade = 'A';
+double pi = 3.14159265;`,
+    output: undefined,
+  },
+  {
     id: "streams",
     title: "Introduction to streams",
     href: "#streams",
+    unit: "03",
+    topic: "3.1",
     description:
       "Understand how data flows between a program and input or output devices.",
     heading: "What is a stream?",
@@ -44,6 +67,8 @@ Your age is 25`,
     id: "formatted",
     title: "Formatted input and output",
     href: "#formatted",
+    unit: "03",
+    topic: "3.2",
     description:
       "Learn how to read and display data using format specifiers in C.",
     heading: "What is formatted I/O?",
@@ -66,10 +91,12 @@ int main(void) {
     id: "unformatted",
     title: "Unformatted input and output",
     href: "#unformatted",
+    unit: "03",
+    topic: "3.3",
     description:
       "Learn how to read and write characters without format specifiers.",
     heading: "What is unformatted I/O?",
-    body: "Unformatted input and output functions read or write data without requiring format specifiers. Examples include getchar(), putchar() and puts().",
+    body: "Unformatted input and output functions read or write data without requiring format specifiers.",
     code: `#include <stdio.h>
 
 int main(void) {
@@ -87,6 +114,10 @@ A`,
   },
 ];
 
+// ========================================
+// Course structure
+// ========================================
+
 const course: Course = {
   title: "C Programming",
   subtitle: "BCA · Semester I",
@@ -96,19 +127,13 @@ const course: Course = {
       id: "fundamentals",
       number: "02",
       title: "Fundamentals of C",
-      topics: [
-        {
-          id: "datatypes",
-          title: "Data types",
-          href: "#datatypes",
-        },
-      ],
+      topics: lessons.filter((lesson) => lesson.unit === "02"),
     },
     {
       id: "io",
       number: "03",
       title: "Input and output",
-      topics: lessons,
+      topics: lessons.filter((lesson) => lesson.unit === "03"),
     },
   ],
 };
@@ -136,9 +161,7 @@ function getTheme(): Theme {
 function getPage() {
   const id = window.location.hash.slice(1);
 
-  return id === "overview" ||
-    id === "datatypes" ||
-    lessons.some((lesson) => lesson.id === id)
+  return id === "overview" || lessons.some((lesson) => lesson.id === id)
     ? id
     : "formatted";
 }
@@ -161,6 +184,7 @@ export default function App() {
   const [page, setPage] = useState(getPage);
   const [showOutput, setShowOutput] = useState(false);
 
+  // Apply and persist theme.
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
 
@@ -173,6 +197,7 @@ export default function App() {
     }
   }, [theme]);
 
+  // Handle hash-based navigation.
   useEffect(() => {
     const update = () => {
       setPage(getPage());
@@ -197,7 +222,7 @@ export default function App() {
     <AppShell
       brand="Learn"
       course={course}
-      activeTopicId={page === "overview" ? undefined : page}
+      activeTopicId={lesson?.id}
       overviewActive={page === "overview"}
       theme={theme}
       onThemeChange={setTheme}
@@ -213,10 +238,20 @@ export default function App() {
             description="Explore the syllabus and learn C programming at your own pace."
           />
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <StudyCard
               title="About this course"
               description="This course introduces the fundamentals of C programming through explanations, practical examples, comparison tables and exercises."
+            />
+
+            <StudyList
+              title="Learning objectives"
+              items={[
+                "Understand fundamental programming concepts.",
+                "Write and execute basic C programs.",
+                "Understand input and output operations.",
+                "Develop logical problem-solving skills.",
+              ]}
             />
 
             {course.units.map((unit) => (
@@ -224,107 +259,50 @@ export default function App() {
                 key={unit.id}
                 title={`Unit ${unit.number} · ${unit.title}`}
                 description={
-                  <ul className="space-y-3">
-                    {unit.topics.map((topic) => (
-                      <li key={topic.id}>
-                        <a
-                          href={topic.href}
-                          className="font-medium text-[color:var(--study-accent)] hover:underline"
-                        >
-                          {topic.title}
-                        </a>
-                      </li>
+                  <StudyList
+                    items={unit.topics.map((topic) => (
+                      <a key={topic.id} href={topic.href}>
+                        {topic.title}
+                      </a>
                     ))}
-                  </ul>
+                  />
                 }
               />
             ))}
+
+            <StudyList
+              type="ordered"
+              title="Steps to execute a C program"
+              items={[
+                <>
+                  <strong>Write:</strong> Create the source code using a text
+                  editor.
+                </>,
+                <>
+                  <strong>Save:</strong> Save the file with the <code>.c</code>{" "}
+                  extension.
+                </>,
+                <>
+                  <strong>Compile:</strong> Translate the source code into
+                  object code.
+                </>,
+                <>
+                  <strong>Link:</strong> Combine object code with the required
+                  libraries.
+                </>,
+                <>
+                  <strong>Execute:</strong> Run the executable program.
+                </>,
+              ]}
+            />
+
+            <LessonNavigation next={lessons[0]} />
           </div>
         </>
       )}
 
       {/* ========================================
-          DATA TYPES LESSON
-      ======================================== */}
-
-      {page === "datatypes" && (
-        <>
-          <PageHeader
-            title="Data types in C"
-            eyebrow="UNIT 02"
-            description="Understand the different types of data that can be stored and manipulated in a C program."
-            breadcrumbs={[
-              {
-                label: course.title,
-                href: "#overview",
-              },
-              { label: "Unit 02" },
-              { label: "Data types" },
-            ]}
-          />
-
-          <div className="min-w-0 space-y-6">
-            <StudyCard
-              title="What is a data type?"
-              description="A data type specifies the kind of value a variable can store, its representation and the operations that can be performed on it."
-            />
-
-            <section className="min-w-0 space-y-3">
-              <h2 className={headingClass}>Basic data types</h2>
-
-              <StudyTable
-                headers={["Data type", "Size", "Description", "Example"]}
-                rows={[
-                  [<code>char</code>, "1 byte", "Character", <code>'A'</code>],
-                  [<code>int</code>, "4 bytes", "Integer", <code>25</code>],
-                  [
-                    <code>float</code>,
-                    "4 bytes",
-                    "Single-precision floating-point number",
-                    <code>3.14f</code>,
-                  ],
-                  [
-                    <code>double</code>,
-                    "8 bytes",
-                    "Double-precision floating-point number",
-                    <code>3.14159</code>,
-                  ],
-                  [
-                    <code>void</code>,
-                    "—",
-                    "Represents the absence of a value",
-                    "—",
-                  ],
-                ]}
-                caption="The listed sizes are typical. Actual sizes may depend on the compiler and system architecture."
-              />
-            </section>
-
-            <section className="min-w-0 space-y-3">
-              <h2 className={headingClass}>Variable declaration</h2>
-
-              <CodeBlock
-                language="c"
-                filename="main.c"
-                code={`int age = 25;
-float marks = 85.5f;
-char grade = 'A';
-double pi = 3.14159265;`}
-              />
-            </section>
-
-            <StudyCard
-              title="Remember"
-              description="Choose a data type according to the kind of value you want to store and the precision or range required by your program."
-            />
-          </div>
-
-          <LessonNavigation next={lessons[0]} />
-        </>
-      )}
-
-      {/* ========================================
-          INPUT AND OUTPUT LESSONS
+          LESSON CONTENT
       ======================================== */}
 
       {lesson && (
@@ -332,30 +310,30 @@ double pi = 3.14159265;`}
           <PageHeader
             title={lesson.title}
             description={lesson.description}
-            eyebrow={`TOPIC 3.${index + 1}`}
+            eyebrow={`TOPIC ${lesson.topic}`}
             breadcrumbs={[
               {
                 label: course.title,
                 href: course.overviewHref,
               },
-              { label: "Unit 03" },
-              { label: lesson.title },
+              {
+                label: `Unit ${lesson.unit}`,
+              },
+              {
+                label: lesson.title,
+              },
             ]}
           />
 
           <div className="min-w-0 space-y-6">
-            {/* StudyCard: basic definition */}
+            {/* StudyCard */}
 
             <StudyCard title={lesson.heading} description={lesson.body} />
 
-            {/* CodeBlock: complete program */}
+            {/* CodeBlock */}
 
             <section className="min-w-0 space-y-3">
-              <h2 className={headingClass}>Example program</h2>
-
-              <p className={paragraphClass}>
-                Study the following program and observe its sample output.
-              </p>
+              <h2 className={headingClass}>Example</h2>
 
               <CodeBlock
                 language="c"
@@ -365,11 +343,80 @@ double pi = 3.14159265;`}
               />
             </section>
 
-            {/* Streams reference table */}
+            {/* ========================================
+                DATA TYPES
+            ======================================== */}
+
+            {lesson.id === "datatypes" && (
+              <>
+                <StudyTable
+                  headers={["Data type", "Size", "Description", "Example"]}
+                  rows={[
+                    [
+                      <code>char</code>,
+                      "1 byte",
+                      "Character",
+                      <code>'A'</code>,
+                    ],
+                    [<code>int</code>, "4 bytes", "Integer", <code>25</code>],
+                    [
+                      <code>float</code>,
+                      "4 bytes",
+                      "Single-precision floating-point",
+                      <code>3.14f</code>,
+                    ],
+                    [
+                      <code>double</code>,
+                      "8 bytes",
+                      "Double-precision floating-point",
+                      <code>3.14159</code>,
+                    ],
+                    [<code>void</code>, "—", "Represents no value", "—"],
+                  ]}
+                  caption="Sizes shown are typical and may vary depending on the system."
+                />
+
+                <StudyList
+                  title="Types of data"
+                  items={[
+                    <>
+                      <strong>Integer:</strong> Stores whole numbers.
+                    </>,
+                    <>
+                      <strong>Floating-point:</strong> Stores numbers with
+                      fractional parts.
+                    </>,
+                    <>
+                      <strong>Character:</strong> Stores character values.
+                    </>,
+                    <>
+                      <strong>Void:</strong> Represents the absence of a value.
+                    </>,
+                  ]}
+                />
+              </>
+            )}
+
+            {/* ========================================
+                STREAMS
+            ======================================== */}
 
             {lesson.id === "streams" && (
-              <section className="min-w-0 space-y-3">
-                <h2 className={headingClass}>Standard streams in C</h2>
+              <>
+                <StudyList
+                  title="Standard streams in C"
+                  items={[
+                    <>
+                      <code>stdin</code> — Standard input stream.
+                    </>,
+                    <>
+                      <code>stdout</code> — Standard output stream.
+                    </>,
+                    <>
+                      <code>stderr</code> — Standard error stream.
+                    </>,
+                  ]}
+                />
 
                 <StudyTable
                   headers={["Stream", "Full name", "Purpose"]}
@@ -377,7 +424,7 @@ double pi = 3.14159265;`}
                     [
                       <code>stdin</code>,
                       "Standard input",
-                      "Receives input, typically from the keyboard.",
+                      "Receives input data.",
                     ],
                     [
                       <code>stdout</code>,
@@ -387,40 +434,63 @@ double pi = 3.14159265;`}
                     [
                       <code>stderr</code>,
                       "Standard error",
-                      "Displays error messages and diagnostics.",
+                      "Displays diagnostic messages.",
                     ],
                   ]}
                 />
-              </section>
+
+                <StudyList
+                  title="How input works"
+                  type="ordered"
+                  items={[
+                    "The user enters data using the keyboard.",
+                    "The input is made available through the standard input stream.",
+                    "An input function reads the data.",
+                    "The converted value is stored in program memory.",
+                    "The program processes the stored value.",
+                  ]}
+                />
+              </>
             )}
 
             {/* ========================================
-                FORMATTED I/O COMPONENT SHOWCASE
+                FORMATTED I/O — Component showcase
             ======================================== */}
 
             {lesson.id === "formatted" && (
               <>
-                {/* StudyCard: formatted React content */}
+                {/* Formatted bullet points */}
 
-                <StudyCard
-                  title="Understanding printf()"
-                  description={
-                    <p>
-                      The <strong>printf()</strong> function displays formatted
-                      output. The <code>%d</code> format specifier displays
-                      integer values in decimal form.
-                    </p>
-                  }
+                <StudyList
+                  title="Features of formatted I/O"
+                  items={[
+                    <>
+                      <strong>Format specifiers:</strong> Define how values are
+                      interpreted or displayed.
+                    </>,
+                    <>
+                      <strong>Type conversions:</strong> Support integers,
+                      floating-point values, characters and strings.
+                    </>,
+                    <>
+                      <strong>Formatting control:</strong> Allow control over
+                      precision, field width and alignment.
+                    </>,
+                    <>
+                      <strong>Standard functions:</strong> Common functions
+                      include <code>printf()</code> and <code>scanf()</code>.
+                    </>,
+                  ]}
                 />
 
-                {/* StudyTable: wide table */}
+                {/* StudyTable */}
 
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Common format specifiers</h2>
 
                   <p className={paragraphClass}>
-                    Format specifiers determine how values are interpreted and
-                    displayed by the printf() function.
+                    The following format specifiers are commonly used with
+                    printf().
                   </p>
 
                   <StudyTable
@@ -442,7 +512,7 @@ double pi = 3.14159265;`}
                       [
                         <code>%f</code>,
                         <code>double</code>,
-                        "Floating-point number",
+                        "Floating-point",
                         3.5,
                         "3.500000",
                       ],
@@ -456,7 +526,7 @@ double pi = 3.14159265;`}
                       [
                         <code>%c</code>,
                         <code>int</code>,
-                        "Single character",
+                        "Character",
                         "'A'",
                         "A",
                       ],
@@ -470,17 +540,34 @@ double pi = 3.14159265;`}
                       [
                         <code>%x</code>,
                         <code>unsigned int</code>,
-                        "Hexadecimal number",
+                        "Hexadecimal",
                         "255u",
                         "ff",
                       ],
                     ]}
                     caption="These examples demonstrate printf() format specifiers."
-                    ariaLabel="C programming format specifiers"
                   />
                 </section>
 
-                {/* CodeBlock: without output */}
+                {/* Numbered list */}
+
+                <StudyList
+                  type="ordered"
+                  title="How to use printf()"
+                  items={[
+                    <>
+                      Include the <code>&lt;stdio.h&gt;</code> header file.
+                    </>,
+                    <>
+                      Write the <code>printf()</code> function call.
+                    </>,
+                    "Provide a format string.",
+                    "Choose suitable format specifiers.",
+                    "Provide the corresponding arguments.",
+                  ]}
+                />
+
+                {/* CodeBlock without output */}
 
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>General syntax</h2>
@@ -492,13 +579,14 @@ double pi = 3.14159265;`}
                   />
                 </section>
 
-                {/* CodeBlock: multiline output */}
+                {/* CodeBlock with multiline output */}
 
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Printing multiple values</h2>
 
                   <CodeBlock
                     language="c"
+                    filename="main.c"
                     code={`int age = 25;
 float marks = 85.5f;
 
@@ -509,11 +597,52 @@ Marks: 85.5`}
                   />
                 </section>
 
-                {/* StudyTable: comparison */}
+                {/* Nested lists */}
+
+                <StudyList
+                  title="Types of input and output functions"
+                  type="ordered"
+                  items={[
+                    <>
+                      <strong>Formatted I/O</strong>
+
+                      <StudyList
+                        items={[
+                          <>
+                            <code>printf()</code> — Displays formatted output.
+                          </>,
+                          <>
+                            <code>scanf()</code> — Reads formatted input.
+                          </>,
+                        ]}
+                      />
+                    </>,
+                    <>
+                      <strong>Unformatted I/O</strong>
+
+                      <StudyList
+                        items={[
+                          <>
+                            <code>getchar()</code> — Reads a character.
+                          </>,
+                          <>
+                            <code>putchar()</code> — Writes a character.
+                          </>,
+                          <>
+                            <code>puts()</code> — Displays a string followed by
+                            a newline.
+                          </>,
+                        ]}
+                      />
+                    </>,
+                  ]}
+                />
+
+                {/* Comparison table */}
 
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>
-                    Difference between formatted and unformatted I/O
+                    Formatted vs. unformatted I/O
                   </h2>
 
                   <StudyTable
@@ -531,7 +660,7 @@ Marks: 85.5`}
                       ],
                       [
                         <strong>Control</strong>,
-                        "Greater control over formatting",
+                        "Greater formatting control",
                         "Direct character or string operations",
                       ],
                       [
@@ -543,14 +672,32 @@ Marks: 85.5`}
                   />
                 </section>
 
-                {/* CodeBlock: state-controlled output */}
+                {/* List inside StudyCard */}
+
+                <StudyCard
+                  title="Common mistakes to avoid"
+                  description={
+                    <StudyList
+                      items={[
+                        "Using incorrect format specifiers.",
+                        "Providing too few arguments.",
+                        "Passing incompatible data types.",
+                        <>
+                          Forgetting the address operator <code>&amp;</code>{" "}
+                          when required by scanf().
+                        </>,
+                      ]}
+                    />
+                  }
+                />
+
+                {/* State-controlled output */}
 
                 <section className="min-w-0 space-y-3">
                   <h2 className={headingClass}>Predict the output</h2>
 
                   <p className={paragraphClass}>
-                    What will the following code display? Try to calculate the
-                    result before revealing the output.
+                    Try to calculate the result before revealing the output.
                   </p>
 
                   <CodeBlock
@@ -572,22 +719,61 @@ printf("%d", x % y);`}
                   </Button>
                 </section>
 
-                {/* StudyCard: summary */}
+                {/* Numbered revision questions */}
+
+                <StudyList
+                  type="ordered"
+                  title="Revision questions"
+                  items={[
+                    "What is formatted input and output?",
+                    "Explain the purpose of format specifiers.",
+                    "Differentiate between printf() and scanf().",
+                  ]}
+                />
+
+                {/* Continued numbering */}
+
+                <StudyList
+                  type="ordered"
+                  start={4}
+                  items={[
+                    "Differentiate between formatted and unformatted I/O.",
+                    "Write a C program to accept two integers and display their sum.",
+                  ]}
+                />
+
+                {/* Summary */}
 
                 <StudyCard
-                  title="Key takeaway"
-                  description="Use appropriate format specifiers according to the type of data you want to display. For example, use %d for int and %f for floating-point values passed as double."
+                  title="Key takeaways"
+                  description={
+                    <StudyList
+                      items={[
+                        "Formatted I/O provides control over data representation.",
+                        "Format specifiers must match argument types.",
+                        "printf() displays formatted output.",
+                        "scanf() reads formatted input.",
+                      ]}
+                    />
+                  }
                 />
               </>
             )}
 
-            {/* Unformatted I/O reference table */}
+            {/* ========================================
+                UNFORMATTED I/O
+            ======================================== */}
 
             {lesson.id === "unformatted" && (
-              <section className="min-w-0 space-y-3">
-                <h2 className={headingClass}>
-                  Common unformatted I/O functions
-                </h2>
+              <>
+                <StudyList
+                  title="Characteristics"
+                  items={[
+                    "Does not require format specifiers.",
+                    "Supports direct character and string operations.",
+                    "Provides simple input and output functions.",
+                  ]}
+                />
 
                 <StudyTable
                   headers={["Function", "Purpose", "Syntax"]}
@@ -614,14 +800,17 @@ printf("%d", x % y);`}
                     ],
                   ]}
                 />
-              </section>
+
+                <StudyCard
+                  title="Remember"
+                  description="Unlike formatted I/O functions, these functions operate on characters or strings without requiring format specifiers."
+                />
+              </>
             )}
           </div>
 
           <LessonNavigation
-            previous={
-              index === 0 ? course.units[0].topics[0] : lessons[index - 1]
-            }
+            previous={lessons[index - 1]}
             next={lessons[index + 1]}
           />
         </>

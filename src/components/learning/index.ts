@@ -6,3 +6,6 @@ export type { CodeBlockProps } from "./code-block";
 
 export { StudyTable } from "./study-table";
 export type { StudyTableProps } from "./study-table";
+
+export { StudyList } from "./study-list";
+export type { StudyListProps } from "./study-list";
