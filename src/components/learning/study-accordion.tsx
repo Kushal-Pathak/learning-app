@@ -1,0 +1,106 @@
+import type { ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
+
+import { cn } from "@/lib/utils";
+
+export interface StudyAccordionProps {
+  question: ReactNode;
+  children: ReactNode;
+  number?: number;
+
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+
+  showLabel?: string;
+  hideLabel?: string;
+  showAnswerLabel?: boolean;
+
+  className?: string;
+}
+
+export function StudyAccordion({
+  question,
+  children,
+  number,
+
+  defaultOpen = false,
+  open,
+  onOpenChange,
+
+  showLabel = "Show answer",
+  hideLabel = "Hide answer",
+  showAnswerLabel = true,
+
+  className,
+}: StudyAccordionProps) {
+  const stateProps =
+    open !== undefined
+      ? { value: open ? "answer" : "" }
+      : { defaultValue: defaultOpen ? "answer" : "" };
+
+  return (
+    <Accordion
+      type="single"
+      collapsible
+      {...stateProps}
+      onValueChange={(value) => {
+        onOpenChange?.(value === "answer");
+      }}
+      className={cn("study-accordion w-full min-w-0", className)}
+    >
+      <AccordionItem value="answer" className="study-accordion-item">
+        {/* Question header */}
+        <AccordionTrigger className="study-accordion-trigger">
+          {number !== undefined && (
+            <span className="study-accordion-number">{number}.</span>
+          )}
+
+          <span className="study-accordion-question">{question}</span>
+
+          {/* Expand / collapse action */}
+          <span className="study-accordion-action">
+            <span className="study-accordion-show">
+              <span className="hidden sm:inline">{showLabel}</span>
+
+              <span className="sm:hidden">
+                {showLabel === "Show answer" ? "Reveal" : showLabel}
+              </span>
+            </span>
+
+            <span className="study-accordion-hide">
+              <span className="hidden sm:inline">{hideLabel}</span>
+
+              <span className="sm:hidden">
+                {hideLabel === "Hide answer" ? "Hide" : hideLabel}
+              </span>
+            </span>
+
+            <ChevronDown
+              className="study-accordion-chevron size-4 shrink-0"
+              aria-hidden="true"
+            />
+          </span>
+        </AccordionTrigger>
+
+        {/* Flexible answer container */}
+        <AccordionContent className="p-0">
+          <div className="study-accordion-body">
+            {showAnswerLabel && (
+              <div className="study-accordion-answer-label">Answer</div>
+            )}
+
+            <div className="study-accordion-content">{children}</div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}

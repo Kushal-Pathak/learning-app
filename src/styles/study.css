@@ -569,3 +569,280 @@
     padding-inline-start: 19px;
   }
 }
+
+/* ========================================
+   StudyAccordion — Design tokens
+======================================== */
+
+.study-accordion {
+  --accordion-surface: var(--study-surface);
+  --accordion-heading: var(--study-heading);
+  --accordion-body: var(--study-description);
+  --accordion-divider: var(--study-border);
+
+  --accordion-border: #d4d4d8;
+  --accordion-hover: #fafafa;
+  --accordion-muted: #71717a;
+  --accordion-accent: #1d4ed8;
+}
+
+.dark .study-accordion {
+  --accordion-border: #45454d;
+  --accordion-hover: #202024;
+  --accordion-muted: #a1a1aa;
+  --accordion-accent: #bfdbfe;
+}
+
+/* ========================================
+   Accordion container
+======================================== */
+
+.study-accordion .study-accordion-item {
+  min-width: 0;
+  overflow: hidden;
+
+  background: var(--accordion-surface);
+
+  border: 1px solid var(--accordion-border);
+  border-radius: 8px;
+}
+
+/* ========================================
+   Question header
+======================================== */
+
+.study-accordion .study-accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+
+  padding: 15px 16px;
+
+  background: var(--accordion-surface);
+  color: var(--accordion-heading);
+
+  border: 0;
+  border-radius: 0;
+
+  text-align: start;
+  text-decoration: none;
+
+  cursor: pointer;
+}
+
+.study-accordion .study-accordion-trigger:hover,
+.study-accordion .study-accordion-trigger[aria-expanded="true"] {
+  background: var(--accordion-hover);
+  text-decoration: none;
+}
+
+.study-accordion .study-accordion-trigger:focus-visible {
+  outline: 2px solid var(--accordion-accent);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* Hide shadcn's default chevron.
+   We use our own alongside the action label. */
+
+.study-accordion .study-accordion-trigger > svg {
+  display: none;
+}
+
+/* ========================================
+   Question typography
+======================================== */
+
+.study-accordion-number {
+  flex-shrink: 0;
+  align-self: flex-start;
+
+  color: var(--accordion-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-accordion-question {
+  flex: 1;
+  min-width: 0;
+
+  color: var(--accordion-heading);
+
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Expand / collapse action
+======================================== */
+
+.study-accordion-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+
+  flex-shrink: 0;
+
+  color: var(--accordion-accent);
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.study-accordion-hide {
+  display: none;
+}
+
+.study-accordion-trigger[aria-expanded="true"]
+  > .study-accordion-action
+  > .study-accordion-show {
+  display: none;
+}
+
+.study-accordion-trigger[aria-expanded="true"]
+  > .study-accordion-action
+  > .study-accordion-hide {
+  display: inline;
+}
+
+.study-accordion-chevron {
+  transition: transform 180ms ease;
+}
+
+.study-accordion-trigger[aria-expanded="true"]
+  > .study-accordion-action
+  > .study-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+/* ========================================
+   Answer body
+======================================== */
+
+.study-accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  min-width: 0;
+  padding: 20px;
+
+  border-top: 1px solid var(--accordion-divider);
+}
+
+.study-accordion-answer-label {
+  color: var(--accordion-muted);
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.study-accordion-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--accordion-body);
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75;
+
+  overflow-wrap: anywhere;
+}
+
+.study-accordion-content > * {
+  min-width: 0;
+}
+
+.study-accordion-content > p {
+  margin: 0;
+}
+
+.study-accordion-content > strong,
+.study-accordion-content > p > strong {
+  color: var(--accordion-heading);
+  font-weight: 600;
+}
+
+/* ========================================
+   Inline code
+======================================== */
+
+.study-accordion-content > p code,
+.study-accordion-question code {
+  padding: 2px 5px;
+
+  background: var(--study-canvas);
+  color: var(--accordion-accent);
+
+  border-radius: 4px;
+
+  font-family:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  font-size: 0.87em;
+}
+
+/* ========================================
+   Mobile responsiveness
+======================================== */
+
+@media (max-width: 639px) {
+  .study-accordion .study-accordion-trigger {
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .study-accordion-question {
+    font-size: 14px;
+  }
+
+  .study-accordion-action {
+    gap: 4px;
+    padding-top: 3px;
+  }
+
+  .study-accordion-body {
+    padding: 14px;
+  }
+}
+
+/* ========================================
+   Reduced motion accessibility
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .study-accordion *,
+  .study-accordion *::before,
+  .study-accordion *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html {
+  overflow-anchor: none;
+}

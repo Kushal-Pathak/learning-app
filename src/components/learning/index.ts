@@ -9,3 +9,6 @@ export type { StudyTableProps } from "./study-table";
 
 export { StudyList } from "./study-list";
 export type { StudyListProps } from "./study-list";
+
+export { StudyAccordion } from "./study-accordion";
+export type { StudyAccordionProps } from "./study-accordion";
