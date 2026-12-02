@@ -5,6 +5,7 @@ import { ContentDemo } from "@/demo/content-demo";
 import sample from "@/demo/content-sample.json";
 
 import {
+  blockRegistry,
   ContentRenderer,
   isBlockType,
   parseDocument,
@@ -160,6 +161,20 @@ describe("ContentRenderer", () => {
     expect(notes[2].textContent).toMatch(/Add a title/);
     expect(screen.getByRole("heading", { name: "Before" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "After" })).toBeTruthy();
+  });
+
+  it("contains a block whose rendering throws", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(blockRegistry.card, "render").mockImplementation((data) => {
+      if (data.title === "Broken") throw new Error("render failed");
+
+      return <p>{data.title}</p>;
+    });
+
+    render(<ContentRenderer document={parsed(envelope([card("a", "Broken"), card("b", "Fine")]))} />);
+
+    expect(screen.getByRole("note").textContent).toMatch(/StudyCard content could not be shown/);
+    expect(screen.getByText("Fine")).toBeTruthy();
   });
 
   it("renders descriptions as text, never as markup", () => {

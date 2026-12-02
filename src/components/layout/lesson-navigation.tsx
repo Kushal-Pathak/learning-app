@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 import { StudyLink } from './study-link';
 import type { LessonLink, Navigate } from './types';
 
-type Props = { previous?: LessonLink; next?: LessonLink; navigate?: Navigate };
+export type LessonNavigationProps = { previous?: LessonLink; next?: LessonLink; navigate?: Navigate };
 const base = 'flex min-h-12 min-w-0 max-w-full items-center gap-2 rounded-[7px] border px-2.5 py-2 text-sm transition-colors md:gap-2.5 md:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--study-accent)]';
 
-export function LessonNavigation({ previous, next, navigate }: Props) {
+export function LessonNavigation({ previous, next, navigate }: LessonNavigationProps) {
   if (!previous && !next) return null;
   return (
     <nav aria-label="Lesson navigation" className="mt-7 grid grid-cols-2 items-stretch gap-2 border-t border-[var(--study-border)] pt-4 md:gap-3 md:pt-5">

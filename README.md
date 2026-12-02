@@ -45,7 +45,8 @@ No environment variables are required.
 ```
 studio/index.html      Studio page entry
 src/
-  App.tsx              Course data, routing, pages
+  App.tsx              Theme and hash routing
+  course/              Sample course: page list, page layouts, one module per lesson
   components/
     layout/            App shell, sidebar, page header, lesson navigation, theme
     learning/          Study components and their tests

@@ -59,7 +59,7 @@ import { AppShell, PageHeader } from "@/components/layout";
 ```
 
 - Every learning component accepts `className`. Props typed `ReactNode` accept text or JSX.
-- Items in interactive collections need unique, non-empty `id` strings. Invalid configuration shows a local "content could not be shown" notice (and logs in development). `StudyQuiz` throws instead. The notice is exported as `AuthoringError` (`component: string`, `message: string`, `className?`) for code that renders author-supplied content, such as the content engine.
+- Items in interactive collections need unique, non-empty `id` strings. Invalid configuration shows a local "content could not be shown" notice (and logs in development); no component throws. The notice is exported as `AuthoringError` (`component: string`, `message: string`, `className?`) for code that renders author-supplied content, such as the content engine.
 - `StudyParagraph` takes inline content only. Put blocks next to it.
 - Inside `StudyAccordion` answers and `StudyQuiz` explanations, wrap sentences in `<p>`; loose text mixed with inline elements is split into separate lines there.
 - Never place controls inside a tab label, checklist label, accordion question or `StudyTerm`.
@@ -117,6 +117,25 @@ Use once per page; it is the only source of `h1`. The last breadcrumb is the cur
 ### LessonNavigation
 
 `layout/lesson-navigation.tsx`. Previous and next links at the end of a page. Props: `previous?: LessonLink`, `next?: LessonLink`, `navigate?`. Renders nothing when both are missing.
+
+### ErrorBoundary
+
+`layout/error-boundary.tsx`. Contains an unexpected render error (a bug, not invalid content) to one region, so the rest of the app keeps working.
+
+| Prop | Type | Default |
+|---|---|---|
+| `fallback` | `ReactNode` | required |
+| `children` | `ReactNode` | required |
+| `resetKey` | `unknown` | – |
+
+```tsx
+<ErrorBoundary resetKey={page} fallback={<AuthoringError component="page" message="…" />}>
+  <LessonPage lesson={lesson} />
+</ErrorBoundary>
+```
+
+- Changing `resetKey` makes a failed boundary render its children again (the page ID, or a content block that was edited).
+- Used around each page in `App.tsx` and each block in `ContentRenderer`. Invalid author content should still show `AuthoringError` from the component itself; the boundary is the last line of defence.
 
 ## Typography
 
@@ -466,7 +485,7 @@ Each accordion is independent. Closing it unmounts its content, so a quiz inside
   options={[{ id: "a", label: "stdout" }, { id: "b", label: "stdin" }]} />
 ```
 
-Native radio buttons. **Throws** on fewer than two options, duplicate or empty IDs, or an unknown `correctOptionId`. One correct answer only.
+Native radio buttons. Shows the authoring notice instead of the quiz for fewer than two options, duplicate or empty IDs, or an unknown `correctOptionId`. One correct answer only.
 
 ### StudyFillBlank
 
@@ -607,7 +626,7 @@ result.ok
 | Export | Purpose |
 |---|---|
 | `parseDocument(value: unknown)` | Validates a document; returns `{ ok: true, document }` or `{ ok: false, message }`. Never throws. |
-| `ContentRenderer` | Props: `document`, `headingLevel?: 2–6` (`3`), `className?`. Renders blocks in order, spaced like page sections. A block it cannot show renders the authoring notice; the rest still render. Renders nothing for an empty document. |
+| `ContentRenderer` | Props: `document`, `headingLevel?: 2–6` (`3`), `className?`. Renders blocks in order, spaced like page sections. A block it cannot show, or one that fails while rendering (each block has its own `ErrorBoundary`), renders the authoring notice; the rest still render. Renders nothing for an empty document. |
 | `blockRegistry`, `isBlockType` | The supported block types and their parse and render functions. Only `card` (rendered with `StudyCard`) exists. |
 
 A `card` block's `data` is `{ title: string, description: string }`. The description is plain text with line breaks kept. A card with an empty title shows the notice instead of a heading.
@@ -642,7 +661,6 @@ Notes:
 ## Known limitations
 
 - `StudyAccordion` keeps the height animation of the underlying primitive (removed under reduced motion).
-- `StudyQuiz` throws on invalid configuration; every other component shows a local notice.
 - `StudyChart` hover read-outs are not reachable by keyboard; the data table is.
 - `StudyFigure` image mode shrinks wide images on small screens; use `zoomable` for detail.
 - `StudyCodeRunner` cannot run code in this project until an execution service is connected.

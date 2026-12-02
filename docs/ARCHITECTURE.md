@@ -44,15 +44,21 @@ index.html                 Student app entry
 studio/index.html          Studio entry, served at /studio/
 src/
   main.tsx                 Mounts <App />, imports global styles
-  App.tsx                  Course data, routing, page composition
+  App.tsx                  Theme, hash routing, choosing the page to show
   index.css                Tailwind, shadcn theme variables, base layer
   styles/
     study.css              Study tokens + styles of the original components
     study-components.css   Styles of the later components (imported by study.css)
   components/
     ui/                    shadcn primitives (generated; edit sparingly)
-    layout/                AppShell, CourseSidebar, PageHeader, LessonNavigation, useTheme
+    layout/                AppShell, CourseSidebar, PageHeader, LessonNavigation, ErrorBoundary, useTheme
     learning/              Study components, shared helpers, tests
+  course/                  The sample course
+    course.ts              Every page's metadata in navigation order, the sidebar structure, page lookup
+    overview-page.tsx      Overview page
+    lesson-page.tsx        Layout shared by every lesson (header, introduction, example, body, navigation)
+    showcase-page.tsx      Layout of a showcase page
+    lessons/               One module per lesson body, plus sample tables and questions they share
   content/                 Content engine: document types, validation, block registry, renderer, tests
   studio/                  Authoring studio: editor, draft storage, import/export, studio.css, tests
   demo/                    Showcase pages, authored demo diagrams, sample content JSON
@@ -68,14 +74,14 @@ Path alias: `@/` resolves to `src/` (configured in `vite.config.ts` and `tsconfi
 ## Layers and dependency direction
 
 ```
-App.tsx, demo/  →  content/  →  components/layout, components/learning  →  components/ui  →  Base UI
+App.tsx, course/, demo/  →  content/  →  components/layout, components/learning  →  components/ui  →  Base UI
 studio/         →  content/, components/layout, components/learning, components/ui
 ```
 
 - `ui/` knows nothing about study concepts. Files there come from the shadcn CLI.
 - `layout/` and `learning/` wrap `ui/` primitives and native HTML, and own all study-specific styling.
 - `content/` turns JSON content into study components. It knows nothing about the studio, storage or files.
-- `App.tsx` and `demo/` hold content and compose components. Components never import from them.
+- `course/` and `demo/` hold content and compose components; `App.tsx` chooses which page to show. Components never import from any of them.
 - `studio/` is reached only from the studio entry. ESLint (`no-restricted-imports` in `eslint.config.js`) rejects imports of it from anywhere else, so no authoring code reaches the student bundle.
 - One deliberate cross-link: `learning/study-link.tsx` wraps `layout/study-link.tsx`, so content links and navigation links share one anchor implementation.
 
@@ -100,9 +106,10 @@ Conventions (all followed by the existing code):
 
 There is no router library. `App.tsx` implements hash routing:
 
-- The current page ID is `window.location.hash` without `#`. Unknown or empty hashes fall back to the `formatted` lesson.
+- The current page ID is `window.location.hash` without `#`. On load, an empty or unknown hash opens the default lesson (`DEFAULT_PAGE_ID`, `formatted`).
+- After that, an empty hash opens the default lesson, and a hash that is not a page ID is an in-page anchor (the skip link's `#main-content`, a heading `id`): the browser moves to it and the page stays.
 - A `hashchange` listener updates the page, scrolls to the top and moves focus to `#main-content`.
-- Page IDs: `overview`, each lesson's `id`, and each showcase page's `id` (`showcase-*`).
+- Page IDs: `overview`, each lesson's `id`, and each showcase page's `id` (`showcase-*`), all from `course/course.ts` (`isPageId`).
 - Previous / next links walk one ordered list: lessons, then showcase pages.
 
 Layout components accept an optional `navigate(href)` prop. It is unused today; it exists so a client-side router can be plugged in without changing those components.
@@ -119,7 +126,8 @@ The studio is a second HTML page, not a route: `studio/index.html` loads `src/st
 ## Data flow and content
 
 - There is no network data. All content is authored in TypeScript/JSX and bundled.
-- `App.tsx` defines `lessons` (sample lesson metadata), `showcasePages`, and `course` (units and topics for the sidebar). Lesson bodies are JSX blocks in `App.tsx`, selected by lesson ID.
+- `course/course.ts` defines `lessons` (metadata plus each lesson's `Body` component), `showcasePages` and `course` (units and topics for the sidebar). Everything that lists pages (sidebar, breadcrumbs, previous / next links, routing) reads these lists.
+- Each lesson body is its own module in `course/lessons/`; `lesson-page.tsx` places it under the lesson's header, introduction card and example. Lesson state (such as the formatted lesson's reveal button) lives in the body and resets when the learner leaves the page.
 - Showcase page bodies live in `src/demo/`, one component per page.
 - Data flows one way: content → props → components. Results flow back only through optional callbacks (`onSubmit`, `onCheckedChange`, and similar).
 - The "Component showcase" unit is demo material, not part of the sample syllabus.
@@ -166,7 +174,7 @@ Rules that matter when writing styles:
 - Components combine Tailwind utilities with `study-*` classes. Colours come from tokens, never literals in components.
 - `study.css` and `study-components.css` are **unlayered**, so they override Tailwind utilities on the same element. Component roots therefore set no margin; pages space them with utilities such as `space-y-4`.
 - Component-specific variables are scoped to the component root (for example `.study-quiz`, `.study-code`, `.study-chart`).
-- Dark mode is the `.dark` class on `<html>`, toggled in `App.tsx`. The initial theme is the saved value, else the system preference. Components hold no theme state.
+- Dark mode is the `.dark` class on `<html>`, toggled by `useTheme()`. The initial theme is the saved value, else the system preference. Components hold no theme state.
 - `html, body { overflow-anchor: none }` in `study.css` stops scroll jumps when content is revealed. Do not remove it.
 
 Responsive approach:
@@ -202,7 +210,7 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 
 ## Performance
 
-- The student app loads an entry chunk and a chunk it shares with the studio: about 947 kB together, 302 kB gzipped. There is no other code splitting. `highlight.js` and `katex` are the largest contributors.
+- The student app loads an entry chunk and a chunk it shares with the studio: about 948 kB together, 302 kB gzipped. There is no other code splitting. `highlight.js` and `katex` are the largest contributors.
 - The studio adds its own chunk (about 21 kB) and stylesheet (about 5 kB), loaded only at `/studio/`.
 - KaTeX fonts are emitted as separate files and fetched only when a formula needs them.
 - Figures lazy-load images and reserve their dimensions; videos use `preload="metadata"`.
@@ -210,8 +218,7 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 
 ## Error handling
 
-- **Authoring errors** (duplicate or empty IDs, invalid options, unsupported URLs): the component renders a local notice or a safe fallback and logs with `console.error` in development. The rest of the page keeps working.
-- **Exception**: `StudyQuiz` throws on invalid configuration. This is its original behaviour.
+- **Authoring errors** (duplicate or empty IDs, invalid options, unsupported URLs): the component renders a local notice or a safe fallback and logs with `console.error` in development. The rest of the page keeps working. Every study component, `StudyQuiz` included, follows this rule.
 - **Runtime failures**: broken images and videos show a text fallback; invalid LaTeX shows its source and the parser message; a failed or cancelled code run shows a status line.
 - **Content and drafts**:
   - An invalid imported file is refused with a specific message, and the current draft is not touched.
@@ -220,11 +227,13 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
   - A stored draft that cannot be read opens a recovery screen (download or discard), with autosave off until the author chooses.
   - If storage refuses a save, a warning stays visible, and editing and export keep working.
   - If another tab saved the draft, autosave pauses and the author chooses which version to keep. The other version becomes the backup.
-- There is no React error boundary. An uncaught render error (including the `StudyQuiz` throw) unmounts the app.
+- **Unexpected render errors** (a bug, not invalid content) are contained by `ErrorBoundary` (`layout/error-boundary.tsx`):
+  - `App.tsx` wraps the page, so the header and sidebar keep working and the page shows the authoring notice. Navigating to another page tries again.
+  - `ContentRenderer` wraps each block, so one failing block does not hide the others. Editing the block in the studio tries again.
 
 ## Testing
 
-- Unit and component tests run with `npm test` (Vitest, jsdom). Tests live beside the code they cover: `src/components/learning/__tests__/`, `src/content/__tests__/` and `src/studio/__tests__/`.
+- Unit and component tests run with `npm test` (Vitest, jsdom). Tests live in a `__tests__/` folder beside the code they cover: `src/` (routing in `App.tsx`), `src/course/` (course data integrity), `src/components/layout/`, `src/components/learning/`, `src/content/` and `src/studio/`.
 - Content and studio coverage:
   - Hostile documents are rejected with a message and never throw.
   - Unknown fields and block types survive parse, edit and export.
@@ -244,7 +253,8 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 - Output is a static site in `dist/`: `index.html`, `studio/index.html` and fingerprinted assets.
 - Because routing uses the URL hash, any static file host can serve it without rewrite rules.
 - Vite's `base` is not set, so the build expects to be served from the domain root.
-- No deployment target, CI pipeline or environment configuration exists in the repository.
+- CI (`.github/workflows/ci.yml`) runs `npm run lint`, `npm test` and `npm run build` on Node 22 for pull requests and pushes to `main`.
+- No deployment target or environment configuration exists in the repository.
 
 ## Key decisions
 
@@ -270,14 +280,14 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 
 **Add a lesson**
 
-1. Add an entry to `lessons` in `App.tsx` with a unique `id`, `href` (`#id`), `unit` and `topic`.
-2. Add its body as a block keyed on that ID, composed from study components.
-3. The sidebar, breadcrumbs and previous / next links update from the data.
+1. Create `src/course/lessons/<id>.tsx` exporting the lesson body, composed from study components. Reuse the shared tables and questions in that folder where they fit.
+2. Add an entry to `lessons` in `src/course/course.ts` with a unique `id`, `href` (`#id`), `unit`, `topic`, the introduction (`heading`, `body`), an optional example (`code`, `output`) and `Body`.
+3. The sidebar, breadcrumbs, previous / next links and routing update from the data. `course/__tests__/course.test.ts` checks that the IDs, links and units stay consistent.
 
 **Add a showcase page**
 
 1. Create a page component in `src/demo/`.
-2. Add it to `showcasePages` in `App.tsx`.
+2. Add it to `showcasePages` in `src/course/course.ts`.
 
 **Add a study component**
 
@@ -294,7 +304,7 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 3. Add an editor form and an entry in `studio/block-editors.ts`. TypeScript reports a block type without an editor.
 4. Add tests in `content/__tests__/` and `studio/__tests__/`, and update [Content documents](#content-documents).
 
-Content held in `ReactNode` props (rich text, nested components) needs a content model first; today every content field is plain text. Add an error boundary around each block before registering a component that can throw.
+Content held in `ReactNode` props (rich text, nested components) needs a content model first; today every content field is plain text.
 
 **Add a shadcn primitive**
 
@@ -317,21 +327,18 @@ Run `npm run lint`, `npm test` and `npm run build`. Check new UI at 320px and de
 
 Existing inconsistencies, recorded so they are not mistaken for design:
 
-- `index.css` also defines a few `--study-*` variables with older values. `study.css` loads later and overrides them.
 - `index.html` references `/favicon.svg`, which is not in `public/`.
-- Lesson content and routing share one large file (`App.tsx`).
 - Content documents support study cards with plain text only: no inline formatting, nested blocks or other components yet. Four of the nine hand-written `StudyCard`s could be expressed this way today.
 - The studio keeps one draft per browser and is open to anyone who can load the site (it changes only their own browser's storage).
-- There is no per-block error boundary in `ContentRenderer`. Every registered component must render validated data without throwing.
+- An unknown hash on load silently opens the default lesson instead of a "page not found" message.
 
 ## Proposed improvements
 
-None of these are implemented. They are options, not commitments.
+None of these are implemented. They are options, not commitments, roughly in the order they become worth doing as the course grows.
 
-- Add a React error boundary around page content, and make `StudyQuiz` use the non-throwing authoring notice.
-- Split the bundle: load `katex` and `highlight.js` on demand, or per page.
-- Move lesson content out of `App.tsx` into one module per lesson.
-- Adopt a router through the existing `navigate` props if deep links or nested routes are needed.
-- Add CI for lint, tests and build, and choose a deployment target (set Vite `base` if not served from the root).
+- Define a content model for rich text and nested blocks, so more lessons can be authored as JSON instead of JSX. This is the main decision before content authoring can scale.
+- Adopt a router through the existing `navigate` props once pages need URL parameters (such as course / unit / topic) or a "not found" page. `course/course.ts` already lists every page, so it can become the route table.
+- Load pages on demand (`React.lazy` for each lesson `Body` and showcase `Demo`) and `katex` / `highlight.js` only where used. Note the trade-off: today the whole course works offline once loaded; with on-demand loading, opening a new page needs the network unless the assets are cached.
+- Choose a deployment target (set Vite `base` if not served from the root), and decide whether production builds include the studio.
 - Add end-to-end and automated accessibility checks to the repository.
-- Remove the duplicate tokens from `index.css` and add the missing favicon.
+- Add the missing favicon.

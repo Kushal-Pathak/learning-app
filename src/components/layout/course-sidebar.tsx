@@ -7,7 +7,7 @@ import type { Course, CourseUnit, Navigate } from './types';
 const navClass = 'flex min-h-10 w-full min-w-0 items-center gap-2 rounded-md px-3 py-2 text-left text-sm leading-snug text-[color:var(--study-description)] hover:bg-[var(--study-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--study-accent)]';
 const activeClass = 'bg-[var(--study-accent-bg)] font-semibold text-[color:var(--study-accent)] hover:bg-[var(--study-accent-bg)]';
 
-type SidebarProps = {
+export type CourseSidebarProps = {
   course: Course;
   activeTopicId?: string;
   overviewActive?: boolean;
@@ -48,7 +48,7 @@ function UnitSection({ unit, activeTopicId, active, navigate, onFollow }: {
   );
 }
 
-export function CourseSidebar({ course, activeTopicId, overviewActive = false, navigate, onFollow }: SidebarProps) {
+export function CourseSidebar({ course, activeTopicId, overviewActive = false, navigate, onFollow }: CourseSidebarProps) {
   return (
     <nav aria-label="Course navigation" className="min-w-0 p-4">
       <div className="mb-5 px-3">

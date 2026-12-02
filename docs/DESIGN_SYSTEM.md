@@ -114,7 +114,7 @@ Do not put `--study-muted` text on `--study-canvas` in light mode; use `--study-
 
 ## Light and dark mode
 
-- Dark mode is the `.dark` class on `<html>`. `App.tsx` sets it and also sets `color-scheme`.
+- Dark mode is the `.dark` class on `<html>`. `useTheme()` (`components/layout/use-theme.ts`) sets it and also sets `color-scheme`.
 - Tailwind's `dark:` variant is bound to that class (`@custom-variant dark (&:is(.dark *))`).
 - Every token above has a value for both themes. Components use tokens and contain no theme logic.
 - Images are not recoloured. Image files carry their own background; authored SVG diagrams use tokens so they follow the theme.
@@ -327,14 +327,13 @@ Section labels ("ANSWER", "PROBLEM", "QUESTION 01") share one style: 11px, bold,
 
 Observed in the current code and left as they are. New work should follow the rules above rather than copy these.
 
-1. **Duplicate tokens.** `index.css` also defines `--study-surface`, `--study-heading`, `--study-description`, `--study-border`, `--study-canvas` and `--study-shadow`, some with older values (heading `#18181b`, description `#52525b` / `#b4b4bd`). `study.css` loads later and wins.
-2. **Repeated literals.** The table, list, accordion and quiz blocks restate shared values as literals (`#71717a`, `#1d4ed8`, `#d4d4d8`, and their dark values) instead of referencing `--study-muted`, `--study-accent` and `--study-button-border`.
-3. **Two primary blues.** `--quiz-primary` is `#2563eb` / `#93b8ff`, while `--study-accent` is `#1d4ed8` / `#bfdbfe`. Dark `--code-type` and the dark note callout use a third value, `#93c5fd`.
-4. **Focus ring colour varies** with those tokens (accent, quiz primary, code type).
-5. **Monospace stack.** The font list is written out seven times in `study.css` although `--study-mono` exists. "JetBrains Mono" is named first but is not bundled, so the system monospace is normally used.
-6. **Breakpoint edges.** Some rules use `max-width: 639px`, others `640px`; some components compact below 640px and others below 768px.
-7. **Card title weight.** `StudyCard` titles are 600 at the H2 size; `StudyHeading` and `StudyList` titles at that size are 700.
-8. **Container padding.** `StudyCard` uses 20px / 24px, practice items 16px / 24px, later containers 16px / 20px × 24px.
-9. **Control radius.** Study controls use 7px (6px in code areas); shadcn primitives derive radii from `--radius: 0.625rem`.
-10. **Target size.** The shadcn `Button` defaults to 32px (28px for `sm`), used by "Copy" and by buttons on demo pages; code runner and "View larger" buttons are 34–36px except on coarse pointers.
-11. **Literal colour.** The video element background is `#000000`, not a token.
+1. **Repeated literals.** The table, list, accordion and quiz blocks restate shared values as literals (`#71717a`, `#1d4ed8`, `#d4d4d8`, and their dark values) instead of referencing `--study-muted`, `--study-accent` and `--study-button-border`.
+2. **Two primary blues.** `--quiz-primary` is `#2563eb` / `#93b8ff`, while `--study-accent` is `#1d4ed8` / `#bfdbfe`. Dark `--code-type` and the dark note callout use a third value, `#93c5fd`.
+3. **Focus ring colour varies** with those tokens (accent, quiz primary, code type).
+4. **Monospace stack.** The font list is written out seven times in `study.css` although `--study-mono` exists. "JetBrains Mono" is named first but is not bundled, so the system monospace is normally used.
+5. **Breakpoint edges.** Some rules use `max-width: 639px`, others `640px`; some components compact below 640px and others below 768px.
+6. **Card title weight.** `StudyCard` titles are 600 at the H2 size; `StudyHeading` and `StudyList` titles at that size are 700.
+7. **Container padding.** `StudyCard` uses 20px / 24px, practice items 16px / 24px, later containers 16px / 20px × 24px.
+8. **Control radius.** Study controls use 7px (6px in code areas); shadcn primitives derive radii from `--radius: 0.625rem`.
+9. **Target size.** The shadcn `Button` defaults to 32px (28px for `sm`), used by "Copy" and by buttons on demo pages; code runner and "View larger" buttons are 34–36px except on coarse pointers.
+10. **Literal colour.** The video element background is `#000000`, not a token.

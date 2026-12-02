@@ -31,7 +31,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), studioRedirect()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   build: {

@@ -5,6 +5,9 @@ import { ArrowRight, CircleCheck, CircleX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { validateIds } from "./authoring";
+import { AuthoringError } from "./shared-parts";
+
 // ========================================
 // Types
 // ========================================
@@ -79,16 +82,21 @@ export function StudyQuiz({
     (option) => option.id === correctOptionId,
   );
 
-  // Validate author-provided quiz configuration.
-  if (
-    options.length < 2 ||
-    correctIndex === -1 ||
-    options.some((option) => !option.id.trim()) ||
-    new Set(options.map((option) => option.id)).size !== options.length
-  ) {
-    throw new Error(
-      "StudyQuiz requires at least two options, unique non-empty option IDs and a valid correctOptionId.",
-    );
+  // Validate author-provided quiz configuration. All hooks run above, so
+  // returning early here keeps the hook order stable.
+  const problem =
+    options.length < 2
+      ? "Provide at least two options."
+      : (validateIds(
+          options.map((option) => option.id),
+          "option",
+        ) ??
+        (correctIndex === -1
+          ? `correctOptionId "${correctOptionId}" does not match any option id.`
+          : null));
+
+  if (problem !== null) {
+    return <AuthoringError component="StudyQuiz" message={problem} />;
   }
 
   const correctOption = options[correctIndex];

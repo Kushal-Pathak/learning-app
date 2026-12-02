@@ -1,8 +1,12 @@
 export { AppShell } from './app-shell';
 export type { AppShellProps } from './app-shell';
 export { CourseSidebar } from './course-sidebar';
+export type { CourseSidebarProps } from './course-sidebar';
 export { PageHeader } from './page-header';
 export type { PageHeaderProps, Breadcrumb } from './page-header';
 export { LessonNavigation } from './lesson-navigation';
+export type { LessonNavigationProps } from './lesson-navigation';
+export { ErrorBoundary } from './error-boundary';
+export type { ErrorBoundaryProps } from './error-boundary';
 export { useTheme } from './use-theme';
 export type { Course, CourseUnit, LessonLink, Navigate, Theme } from './types';
