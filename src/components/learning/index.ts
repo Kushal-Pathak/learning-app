@@ -125,6 +125,12 @@ export type {
   StudyAnimationFrame,
 } from "./study-animation";
 
+// ----- Authoring -----
+
+// The local notice for invalid author-supplied content. Exported for the
+// content engine (src/content/), which shows it for unsupported blocks.
+export { AuthoringError } from "./shared-parts";
+
 // ----- Code execution -----
 
 export { StudyCodeRunner } from "./study-code-runner";

@@ -35,6 +35,7 @@ import {
 } from "..";
 
 const EXPECTED = [
+  "AuthoringError",
   "CodeBlock",
   "StudyAccordion",
   "StudyAnimation",

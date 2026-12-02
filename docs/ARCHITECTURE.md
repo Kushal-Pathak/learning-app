@@ -16,8 +16,9 @@ In scope today:
 
 - Reading lessons and using practice activities in the browser.
 - A component showcase that demonstrates every component.
+- A content studio at `/studio/` (proof of concept): write study cards, keep a draft in the browser, and export or import them as JSON that the student app renders. See [Content documents](#content-documents).
 
-Not present: backend, database, accounts, saved progress, analytics, content management, real code execution.
+Not present: backend, database, accounts, saved progress, analytics, real code execution. Content authoring is limited to the studio: one draft per browser, study cards only.
 
 ## Technology stack
 
@@ -39,19 +40,22 @@ Exact versions are in `package.json`. The package manager is npm (`package-lock.
 ## Directory structure
 
 ```
-index.html                 Single HTML entry
+index.html                 Student app entry
+studio/index.html          Studio entry, served at /studio/
 src/
   main.tsx                 Mounts <App />, imports global styles
-  App.tsx                  Course data, theme, routing, page composition
+  App.tsx                  Course data, routing, page composition
   index.css                Tailwind, shadcn theme variables, base layer
   styles/
     study.css              Study tokens + styles of the original components
     study-components.css   Styles of the later components (imported by study.css)
   components/
     ui/                    shadcn primitives (generated; edit sparingly)
-    layout/                AppShell, CourseSidebar, PageHeader, LessonNavigation
+    layout/                AppShell, CourseSidebar, PageHeader, LessonNavigation, useTheme
     learning/              Study components, shared helpers, tests
-  demo/                    Showcase pages and authored demo diagrams
+  content/                 Content engine: document types, validation, block registry, renderer, tests
+  studio/                  Authoring studio: editor, draft storage, import/export, studio.css, tests
+  demo/                    Showcase pages, authored demo diagrams, sample content JSON
   assets/demo/             Demo media (SVG image, MP4 clip, WebVTT subtitles)
   lib/utils.ts             cn()
   test/setup.ts            Vitest setup (cleanup, jsdom stubs)
@@ -64,15 +68,18 @@ Path alias: `@/` resolves to `src/` (configured in `vite.config.ts` and `tsconfi
 ## Layers and dependency direction
 
 ```
-App.tsx, demo/  →  components/layout, components/learning  →  components/ui  →  Base UI
+App.tsx, demo/  →  content/  →  components/layout, components/learning  →  components/ui  →  Base UI
+studio/         →  content/, components/layout, components/learning, components/ui
 ```
 
 - `ui/` knows nothing about study concepts. Files there come from the shadcn CLI.
 - `layout/` and `learning/` wrap `ui/` primitives and native HTML, and own all study-specific styling.
+- `content/` turns JSON content into study components. It knows nothing about the studio, storage or files.
 - `App.tsx` and `demo/` hold content and compose components. Components never import from them.
+- `studio/` is reached only from the studio entry. ESLint (`no-restricted-imports` in `eslint.config.js`) rejects imports of it from anywhere else, so no authoring code reaches the student bundle.
 - One deliberate cross-link: `learning/study-link.tsx` wraps `layout/study-link.tsx`, so content links and navigation links share one anchor implementation.
 
-Each of `layout/` and `learning/` has a barrel `index.ts`. Outside code imports from the barrel; files inside a folder import siblings directly to avoid circular imports.
+Each of `layout/`, `learning/` and `content/` has a barrel `index.ts`. Outside code imports from the barrel; files inside a folder import siblings directly to avoid circular imports.
 
 ## Component organization
 
@@ -85,7 +92,7 @@ Conventions (all followed by the existing code):
 - Shared internals in `learning/`, not exported from the barrel:
   - `authoring.ts`: ID validation, URL allowlist, deterministic shuffle, development warnings.
   - `hooks.ts`: overflow detection, element width, reduced-motion preference.
-  - `shared-parts.tsx`: authoring-error notice and the question number, check/retry button and feedback block used by practice components.
+  - `shared-parts.tsx`: authoring-error notice and the question number, check/retry button and feedback block used by practice components. The notice, `AuthoringError`, is also exported from the barrel for the content engine.
   - `chart-scale.ts`: pure axis-scale maths for `StudyChart`.
 - Composition over configuration: larger components reuse smaller ones (`StudyExample`, `StudyVideo` and `StudyChart` use `StudyAccordion`; `StudyChart` uses `StudyTable`).
 
@@ -100,12 +107,14 @@ There is no router library. `App.tsx` implements hash routing:
 
 Layout components accept an optional `navigate(href)` prop. It is unused today; it exists so a client-side router can be plugged in without changing those components.
 
+The studio is a second HTML page, not a route: `studio/index.html` loads `src/studio/main.tsx`, and `vite.config.ts` builds both pages (`build.rolldownOptions.input`). A small plugin there redirects `/studio` to `/studio/` under `npm run dev` and `npm run preview`, because Vite's fallback would otherwise serve the student app at `/studio`. Static hosts normally add the trailing slash for a folder with an `index.html`.
+
 ## State management
 
 - No global store and no React context for app state.
-- `App.tsx` owns two pieces of app state: `theme` and `page`.
-- Everything else is local `useState` inside the component that needs it.
-- The only persistence is the theme, saved to `localStorage["study-theme"]`. Learner answers are never stored.
+- `App.tsx` owns two pieces of app state: `theme` and `page`. The theme comes from `useTheme()` (`layout/use-theme.ts`), which both entries use.
+- Everything else is local `useState` inside the component that needs it. The studio keeps the document being edited in one `useReducer` at its root (`studio/document-reducer.ts`).
+- Persistence: the theme in `localStorage["study-theme"]`; and, in the studio only, the author's draft (`study-studio-draft`) and the draft it last replaced (`study-studio-draft-backup`). All draft storage code is in `studio/draft-storage.ts`. Learner answers are never stored.
 
 ## Data flow and content
 
@@ -114,6 +123,34 @@ Layout components accept an optional `navigate(href)` prop. It is unused today; 
 - Showcase page bodies live in `src/demo/`, one component per page.
 - Data flows one way: content → props → components. Results flow back only through optional callbacks (`onSubmit`, `onCheckedChange`, and similar).
 - The "Component showcase" unit is demo material, not part of the sample syllabus.
+- Content made in the studio is JSON, rendered by the content engine. The showcase page "Content from JSON" (`src/demo/content-demo.tsx`) renders the bundled `src/demo/content-sample.json` this way.
+
+### Content documents
+
+A content document is versioned JSON. The studio exports it, and any page can render it:
+
+```json
+{
+  "format": "learning-app/content",
+  "version": 1,
+  "id": "doc_4f9a2c81d03b7e65",
+  "title": "Introduction to streams",
+  "blocks": [
+    { "id": "blk_91c0e4a7b2d35f08", "type": "card",
+      "data": { "title": "What is a stream?", "description": "A stream is …" } }
+  ]
+}
+```
+
+- **Order** is the array order. Block `id`s are unique within the document.
+- **`type`** names the content (`card`), not a component. **`data`** holds content only: no class names or heading levels. The heading level depends on where content is shown, so it is a `ContentRenderer` prop (default 3).
+- **Block types**: only `card` exists. Its `title` and `description` are plain text; line breaks are kept and no markup is interpreted.
+- **Validation**: `parseDocument(value: unknown)` (`content/parse.ts`) never throws. It rejects a document whose envelope is wrong (format, version, id, title, `blocks` list, block `id`/`type`/`data`) with a specific message. Block data is checked when a block renders: an unsupported type or invalid data shows the authoring notice in its place, and the other blocks still render.
+- **Lossless**: fields and block types the app does not know are kept through parse, edit and export.
+- **Versions**: `CONTENT_VERSION` rises only for a breaking change; adding a block type does not. A document newer than the app is refused with a message. There are no migrations yet.
+- **Rendering**: `ContentRenderer` looks each block type up in the registry (`content/registry.ts`), which maps it to a parser and a render function. The studio preview and student pages use the same renderer.
+
+To show static content on a page, import the JSON and pass it through `parseDocument`; do not trust the inferred JSON type. See `src/demo/content-demo.tsx`.
 
 ## Styling and theming
 
@@ -121,6 +158,8 @@ Three stylesheets, loaded in this order by `main.tsx`:
 
 1. `index.css`: Tailwind, `tw-animate-css`, shadcn variables, base layer.
 2. `styles/study.css`: `--study-*` tokens on `:root` and `.dark`, then styles for the original components. Its first line imports `study-components.css`.
+
+The studio entry loads the same two, then `src/studio/studio.css` (studio-only `studio-*` classes, built from the same tokens). The student app never loads it.
 
 Rules that matter when writing styles:
 
@@ -145,7 +184,8 @@ Exact tokens, type sizes, spacing and breakpoints are in [DESIGN_SYSTEM.md](DESI
 - **URLs**: `isSafeUrl` allowlists schemes for links (`http`, `https`, `mailto`, `tel`, relative) and media (`http`, `https`, `blob`, media `data:`). Anything else is not rendered as a link or media source.
 - **Embeds**: `StudyVideo` builds iframe addresses only for allowlisted providers from a validated ID, and loads them only after the learner asks.
 - **Code execution**: `StudyCodeRunner` never evaluates code. It calls a host-supplied adapter; without one, Run is disabled. Requirements for an adapter are in [COMPONENTS.md](COMPONENTS.md#studycoderunner).
-- **Privacy**: no network requests, tracking or identity collection. No secrets or environment variables are required.
+- **Content documents** are untrusted input, whether imported, stored or bundled. `parseDocument` validates them, React renders their text, and nothing in them is treated as HTML. Imported files over 1 MB are refused without being read.
+- **Privacy**: no network requests, tracking or identity collection. Studio drafts stay in the author's browser. No secrets or environment variables are required.
 - Practice answers are checked client-side and are visible in the bundle. They are not suitable for graded assessment.
 
 ## Accessibility
@@ -162,7 +202,8 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 
 ## Performance
 
-- The app builds into a single JavaScript bundle (about 940 kB, 300 kB gzipped) with no code splitting. `highlight.js` and `katex` are the largest contributors.
+- The student app loads an entry chunk and a chunk it shares with the studio: about 947 kB together, 302 kB gzipped. There is no other code splitting. `highlight.js` and `katex` are the largest contributors.
+- The studio adds its own chunk (about 21 kB) and stylesheet (about 5 kB), loaded only at `/studio/`.
 - KaTeX fonts are emitted as separate files and fetched only when a formula needs them.
 - Figures lazy-load images and reserve their dimensions; videos use `preload="metadata"`.
 - No animation runs unless the learner starts it.
@@ -172,11 +213,27 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 - **Authoring errors** (duplicate or empty IDs, invalid options, unsupported URLs): the component renders a local notice or a safe fallback and logs with `console.error` in development. The rest of the page keeps working.
 - **Exception**: `StudyQuiz` throws on invalid configuration. This is its original behaviour.
 - **Runtime failures**: broken images and videos show a text fallback; invalid LaTeX shows its source and the parser message; a failed or cancelled code run shows a status line.
+- **Content and drafts**:
+  - An invalid imported file is refused with a specific message, and the current draft is not touched.
+  - A block that cannot be rendered shows the authoring notice.
+  - Replacing a non-empty draft (New, Import, Restore) asks first, offers a download, and keeps the replaced draft as the backup.
+  - A stored draft that cannot be read opens a recovery screen (download or discard), with autosave off until the author chooses.
+  - If storage refuses a save, a warning stays visible, and editing and export keep working.
+  - If another tab saved the draft, autosave pauses and the author chooses which version to keep. The other version becomes the backup.
 - There is no React error boundary. An uncaught render error (including the `StudyQuiz` throw) unmounts the app.
 
 ## Testing
 
-- Unit and component tests run with `npm test` (Vitest, jsdom). Tests live in `src/components/learning/__tests__/`.
+- Unit and component tests run with `npm test` (Vitest, jsdom). Tests live beside the code they cover: `src/components/learning/__tests__/`, `src/content/__tests__/` and `src/studio/__tests__/`.
+- Content and studio coverage:
+  - Hostile documents are rejected with a message and never throw.
+  - Unknown fields and block types survive parse, edit and export.
+  - A bad block shows a notice while the others render.
+  - The reducer is tested on its own.
+  - Draft storage handles failed, unavailable, corrupt and newer drafts.
+  - Autosave does not save on mount, saves on a delay and when the tab is hidden, and pauses on a conflict with another tab.
+  - Move and remove keep keyboard focus.
+  - Import, export and restore are covered, including that an invalid import leaves the draft unchanged.
 - `src/test/setup.ts` registers Testing Library cleanup and stubs `ResizeObserver` and `matchMedia`.
 - Coverage focuses on behaviour: barrel exports, no callbacks on mount, answer normalisation, controlled and uncontrolled modes, invalid configuration, tab state retention, chart edge cases, animation timers, and the code runner's success, error, cancel and stale-result paths (with a test-only mock adapter).
 - Layout, scrolling, keyboard and theme behaviour were checked in a real browser during development. Those checks are not part of the repository; there is no end-to-end suite.
@@ -184,7 +241,7 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 ## Build and deployment
 
 - `npm run build` runs `tsc -b` (project references: `tsconfig.app.json` for `src`, `tsconfig.node.json` for `vite.config.ts`) and then `vite build`. Type errors fail the build.
-- Output is a static site in `dist/`: `index.html` plus fingerprinted assets.
+- Output is a static site in `dist/`: `index.html`, `studio/index.html` and fingerprinted assets.
 - Because routing uses the URL hash, any static file host can serve it without rewrite rules.
 - Vite's `base` is not set, so the build expects to be served from the domain root.
 - No deployment target, CI pipeline or environment configuration exists in the repository.
@@ -195,7 +252,11 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 |---|---|
 | Hash routing in `App.tsx`, no router | A handful of pages; works on any static host; `navigate` props leave room for a router later. |
 | Local state only | No shared or persistent learner state exists, so a store would add structure with nothing to manage. |
-| Content as JSX | Lets lessons compose any component directly; avoids a content schema or renderer that nothing needs yet. |
+| Content as JSX, plus JSON from the studio | Hand-written lessons compose any component directly. Content authored in the studio is JSON rendered by `ContentRenderer`, so it can be made without editing code. |
+| Studio as a second HTML page | A real `/studio/` address without a router. The student entry never imports studio code. |
+| Hand-written validation, no schema library | One block type does not justify a dependency. Each registry entry owns its parser, so a library can replace them one at a time. |
+| Drafts in `localStorage` | Text-only drafts are small, and synchronous writes make the save on tab close reliable. Move to IndexedDB (changing only `studio/draft-storage.ts`) if drafts ever hold media. |
+| Move buttons, no drag and drop | Works with keyboard and touch without a library, like `StudyReorder`. |
 | shadcn primitives on Base UI | Accessible dialog, popover, tabs and accordion behaviour without writing it by hand. |
 | Native form controls for practice | Selects, checkboxes and buttons work with touch and keyboard without extra code or libraries. |
 | Unlayered `study-*` CSS with scoped variables | Predictable overrides of primitive styles and one place for each component's look. |
@@ -226,6 +287,15 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 4. Export the component and its types from `learning/index.ts`.
 5. Add tests in `__tests__/`, a demo in `src/demo/`, and an entry in `COMPONENTS.md` (quick reference and its category).
 
+**Add a content block type**
+
+1. Create `src/content/blocks/<type>.tsx` exporting the block's data type and its `BlockDefinition`. `parse` checks stored data and must not throw. `render` maps data to study components.
+2. Add the type to `BlockDataMap` and `blockRegistry` in `content/registry.ts`.
+3. Add an editor form and an entry in `studio/block-editors.ts`. TypeScript reports a block type without an editor.
+4. Add tests in `content/__tests__/` and `studio/__tests__/`, and update [Content documents](#content-documents).
+
+Content held in `ReactNode` props (rich text, nested components) needs a content model first; today every content field is plain text. Add an error boundary around each block before registering a component that can throw.
+
 **Add a shadcn primitive**
 
 Run `npx shadcn add <name>` (the installed CLI and `components.json` select the Base UI variant). If the generated file exports a variants helper, add its name to the allow-list in `eslint.config.js`.
@@ -240,6 +310,8 @@ Run `npm run lint`, `npm test` and `npm run build`. Check new UI at 320px and de
 - Insert HTML strings, or bypass `isSafeUrl` for author-supplied addresses.
 - Add theme state, global state or automatic scrolling to a component.
 - Add a dependency for something native HTML or an existing component already does.
+- Import `src/studio/` from outside it, or put storage or file handling in `src/content/`.
+- Store presentation (class names, heading levels, colours) in content documents.
 
 ## Known gaps
 
@@ -248,6 +320,9 @@ Existing inconsistencies, recorded so they are not mistaken for design:
 - `index.css` also defines a few `--study-*` variables with older values. `study.css` loads later and overrides them.
 - `index.html` references `/favicon.svg`, which is not in `public/`.
 - Lesson content and routing share one large file (`App.tsx`).
+- Content documents support study cards with plain text only: no inline formatting, nested blocks or other components yet. Four of the nine hand-written `StudyCard`s could be expressed this way today.
+- The studio keeps one draft per browser and is open to anyone who can load the site (it changes only their own browser's storage).
+- There is no per-block error boundary in `ContentRenderer`. Every registered component must render validated data without throwing.
 
 ## Proposed improvements
 

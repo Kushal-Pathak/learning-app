@@ -4,8 +4,8 @@ import {
   AppShell,
   PageHeader,
   LessonNavigation,
+  useTheme,
   type Course,
-  type Theme,
 } from "@/components/layout";
 
 import {
@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 import { CodeDemo } from "@/demo/code-demo";
+import { ContentDemo } from "@/demo/content-demo";
 import { DataDemo } from "@/demo/data-demo";
 import { PracticeDemo } from "@/demo/practice-demo";
 import { TypographyDemo } from "@/demo/typography-demo";
@@ -247,6 +248,15 @@ const showcasePages: readonly ShowcasePage[] = [
     components: ["CodeBlock", "StudyCodeRunner"],
     Demo: CodeDemo,
   },
+  {
+    id: "showcase-content",
+    title: "Content from JSON",
+    href: "#showcase-content",
+    description:
+      "Study cards rendered from a JSON file by the content engine, the same renderer the studio preview uses.",
+    components: ["StudyCard"],
+    Demo: ContentDemo,
+  },
 ];
 
 // Previous / next navigation runs through the lessons, then the showcase.
@@ -286,24 +296,8 @@ const course: Course = {
 const syllabusUnits = course.units.filter((unit) => unit.id !== "showcase");
 
 // ========================================
-// Theme and navigation helpers
+// Navigation helpers
 // ========================================
-
-function getTheme(): Theme {
-  try {
-    const saved = localStorage.getItem("study-theme");
-
-    if (saved === "light" || saved === "dark") {
-      return saved;
-    }
-  } catch {
-    // Storage is optional.
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
 
 function getPage() {
   const id = window.location.hash.slice(1);
@@ -861,24 +855,10 @@ scanf("%d", &age);`}
 // ========================================
 
 export default function App() {
-  const [theme, setTheme] = useState<Theme>(getTheme);
+  const [theme, setTheme] = useTheme();
   const [page, setPage] = useState(getPage);
   const [showOutput, setShowOutput] = useState(false);
   const [answerOpen, setAnswerOpen] = useState(false);
-
-  // Apply and persist theme.
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-
-    document.documentElement.style.colorScheme = theme;
-
-    try {
-      localStorage.setItem("study-theme", theme);
-    } catch {
-      // Storage is optional.
-    }
-  }, [theme]);
 
   // Handle hash-based navigation.
 

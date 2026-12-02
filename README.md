@@ -7,6 +7,7 @@ A browser-based learning platform with a library of reusable study components. T
 - Course shell with sidebar navigation, breadcrumbs, previous / next links, and light and dark themes
 - Content components: headings, cards, callouts, lists, steps, tables, code blocks, formulas, figures, charts, video, timelines, tabs and worked examples
 - Practice components: multiple choice, fill in the blank, flashcards, matching, ordering, checklists and reveal-on-demand answers
+- Content studio at `/studio/` (proof of concept): write study cards, preview them, keep a draft in the browser, and export or import them as JSON that the app renders
 - Responsive from 320px to desktop, keyboard accessible
 - Runs entirely in the browser: no backend, accounts or tracking
 
@@ -25,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Then open the address printed in the terminal (by default http://localhost:5173).
+Then open the address printed in the terminal (by default http://localhost:5173). The studio is at `/studio/` on the same address.
 
 No environment variables are required.
 
@@ -42,13 +43,16 @@ No environment variables are required.
 ## Project Structure
 
 ```
+studio/index.html      Studio page entry
 src/
-  App.tsx              Course data, theme, routing, pages
+  App.tsx              Course data, routing, pages
   components/
-    layout/            App shell, sidebar, page header, lesson navigation
+    layout/            App shell, sidebar, page header, lesson navigation, theme
     learning/          Study components and their tests
     ui/                shadcn/ui primitives
-  demo/                Component showcase pages
+  content/             Content engine: JSON document validation and rendering
+  studio/              Content studio (authoring)
+  demo/                Component showcase pages and sample content
   styles/              Design tokens and component styles
 docs/                  Project documentation
 ```

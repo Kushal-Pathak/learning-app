@@ -1,0 +1,32 @@
+{
+  "format": "learning-app/content",
+  "version": 1,
+  "id": "doc_4f9a2c81d03b7e65",
+  "title": "Introduction to streams",
+  "blocks": [
+    {
+      "id": "blk_91c0e4a7b2d35f08",
+      "type": "card",
+      "data": {
+        "title": "What is a stream?",
+        "description": "A stream is a logical sequence of data flowing between a program and a device, such as the keyboard, the screen or a file."
+      }
+    },
+    {
+      "id": "blk_2be7709c14aa63d1",
+      "type": "card",
+      "data": {
+        "title": "The three standard streams",
+        "description": "stdin reads input, usually from the keyboard.\nstdout writes normal output, usually to the screen.\nstderr writes error messages, usually to the screen."
+      }
+    },
+    {
+      "id": "blk_c5d81f0e6a29b743",
+      "type": "card",
+      "data": {
+        "title": "Remember",
+        "description": "A program does not talk to a device directly. It reads from and writes to streams, and the operating system connects each stream to a device."
+      }
+    }
+  ]
+}

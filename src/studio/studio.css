@@ -1,0 +1,470 @@
+/* Styles for the authoring studio only. Loaded by the studio entry, never by
+   the student app. Uses the shared --study-* tokens from study.css. */
+
+/* ========================================
+   Form fields
+======================================== */
+
+.studio-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.studio-label {
+  color: var(--study-heading);
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.studio-input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+
+  background: var(--study-surface);
+  color: var(--study-heading);
+
+  border: 1px solid var(--study-button-border);
+  border-radius: 7px;
+
+  /* 16px avoids focus zoom on mobile Safari. */
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.studio-input::placeholder {
+  color: var(--study-muted);
+  opacity: 1;
+}
+
+.studio-input:focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+}
+
+.studio-textarea {
+  min-height: 120px;
+
+  resize: vertical;
+
+  /* Grows with its text where supported; otherwise the author can resize. */
+  field-sizing: content;
+}
+
+.studio-hint {
+  margin: 0;
+
+  color: var(--study-description);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   Buttons
+======================================== */
+
+.studio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 44px;
+  padding: 0 14px;
+
+  background: var(--study-surface);
+  color: var(--study-heading);
+
+  border: 1px solid var(--study-button-border);
+  border-radius: 7px;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  cursor: pointer;
+}
+
+.studio-button:hover:not(:disabled) {
+  background: var(--study-hover);
+}
+
+.studio-button-danger {
+  color: var(--study-error);
+  border-color: var(--study-error-border);
+}
+
+.studio-button-danger:hover:not(:disabled) {
+  background: var(--study-error-bg);
+}
+
+.studio-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  background: var(--study-surface);
+  color: var(--study-heading);
+
+  border: 1px solid var(--study-button-border);
+  border-radius: 7px;
+
+  cursor: pointer;
+}
+
+.studio-icon-button:hover:not(:disabled) {
+  background: var(--study-hover);
+}
+
+.studio-icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Header controls sit on the bar without a border, like the course header. */
+.studio-icon-button-plain {
+  background: transparent;
+  border-color: transparent;
+}
+
+.studio-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  min-height: 44px;
+  padding: 0 10px;
+
+  color: var(--study-description);
+
+  border-radius: 7px;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.studio-header-link:hover {
+  background: var(--study-hover);
+  color: var(--study-heading);
+}
+
+.studio-button:focus-visible,
+.studio-icon-button:focus-visible,
+.studio-header-link:focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+}
+
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ========================================
+   Document details and save status
+======================================== */
+
+.studio-document {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  max-width: 640px;
+}
+
+.studio-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+
+  margin: 0;
+
+  color: var(--study-description);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.studio-status > svg {
+  margin-top: 2px;
+}
+
+.studio-status[data-state="error"] {
+  color: var(--study-error);
+  font-weight: 600;
+}
+
+/* ========================================
+   Banners (conflict, import error)
+======================================== */
+
+.studio-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  background: var(--study-accent-bg);
+  color: var(--study-description);
+
+  border: 1px solid var(--study-accent-border);
+  border-radius: 8px;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.studio-banner > svg {
+  margin-top: 3px;
+  color: var(--study-accent);
+}
+
+.studio-banner p {
+  margin: 0;
+}
+
+.studio-banner strong {
+  color: var(--study-heading);
+  font-weight: 600;
+}
+
+.studio-banner[data-tone="error"] {
+  background: var(--study-error-bg);
+  border-color: var(--study-error-border);
+}
+
+.studio-banner[data-tone="error"] > svg,
+.studio-banner[data-tone="error"] strong {
+  color: var(--study-error);
+}
+
+/* ========================================
+   Panes
+======================================== */
+
+.studio-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.studio-pane-title {
+  margin: 0 0 16px;
+
+  color: var(--study-heading);
+
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+  .studio-pane-title {
+    font-size: 20px;
+  }
+}
+
+.studio-empty {
+  margin: 0;
+  padding: 24px 16px;
+
+  color: var(--study-description);
+
+  border: 1px dashed var(--study-button-border);
+  border-radius: 10px;
+
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ========================================
+   Block list
+======================================== */
+
+.studio-block-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.studio-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 16px;
+
+  background: var(--study-surface);
+
+  border: 1px solid var(--study-border);
+  border-radius: 10px;
+}
+
+.studio-block-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.studio-block-title {
+  margin: 0;
+
+  color: var(--study-heading);
+
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.studio-block-total {
+  color: var(--study-description);
+  font-weight: 400;
+}
+
+.studio-block-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.studio-notice {
+  margin: 0;
+  padding: 12px 14px;
+
+  background: var(--study-hover);
+  color: var(--study-description);
+
+  border: 1px dashed var(--study-button-border);
+  border-radius: 8px;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.studio-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ========================================
+   Dialog (restyles the shadcn primitive with study tokens)
+======================================== */
+
+.studio-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: min(480px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 20px;
+
+  overflow-y: auto;
+
+  background: var(--study-surface);
+  color: var(--study-heading);
+}
+
+.studio-dialog-title {
+  color: var(--study-heading);
+
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.studio-dialog-description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  color: var(--study-description);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.studio-dialog-description p {
+  margin: 0;
+}
+
+.studio-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+
+  padding-top: 8px;
+}
+
+/* The secondary action sits apart from Cancel and the confirm button. */
+.studio-dialog-secondary {
+  margin-inline-end: auto;
+}
+
+/* ========================================
+   Draft recovery
+======================================== */
+
+.studio-recovery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  max-width: 640px;
+  padding: 16px;
+
+  color: var(--study-description);
+
+  border: 1px dashed var(--study-error-border);
+  border-radius: 10px;
+
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.studio-recovery p {
+  margin: 0;
+}

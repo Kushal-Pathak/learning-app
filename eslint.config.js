@@ -22,6 +22,26 @@ export default defineConfig([
     },
   },
 
+  // The authoring studio is a separate entry. Nothing else may import it, so
+  // no studio code reaches the student app's bundle.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/studio/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/studio', '@/studio/**', '**/studio', '**/studio/**'],
+              message: 'Only src/studio/ may import studio code.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Allow known shadcn styling utility exports
   {
     files: ['src/components/ui/**/*.{ts,tsx}'],
