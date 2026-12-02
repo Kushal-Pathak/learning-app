@@ -1266,3 +1266,258 @@ html {
     margin-inline-start: auto;
   }
 }
+
+/* ========================================
+   StudyCallout — Light mode variants
+======================================== */
+
+.study-callout[data-variant="note"] {
+  --callout-accent: #1d4ed8;
+  --callout-background: #f5f8ff;
+  --callout-border: #dbe5f6;
+}
+
+.study-callout[data-variant="tip"] {
+  --callout-accent: #15803d;
+  --callout-background: #f3faf5;
+  --callout-border: #d5eade;
+}
+
+.study-callout[data-variant="important"] {
+  --callout-accent: #7c3aed;
+  --callout-background: #f8f5ff;
+  --callout-border: #e5dcf5;
+}
+
+.study-callout[data-variant="warning"] {
+  --callout-accent: #a16207;
+  --callout-background: #fffaf0;
+  --callout-border: #f0e3c4;
+}
+
+.study-callout[data-variant="mistake"] {
+  --callout-accent: #b91c1c;
+  --callout-background: #fff6f6;
+  --callout-border: #f0d8d8;
+}
+
+.study-callout[data-variant="exam"] {
+  --callout-accent: #0f766e;
+  --callout-background: #f0faf9;
+  --callout-border: #cee6e2;
+}
+
+/* ========================================
+   Dark mode variants
+======================================== */
+
+.dark .study-callout[data-variant="note"] {
+  --callout-accent: #93c5fd;
+  --callout-background: #192333;
+  --callout-border: #2c405d;
+}
+
+.dark .study-callout[data-variant="tip"] {
+  --callout-accent: #86efac;
+  --callout-background: #192820;
+  --callout-border: #304739;
+}
+
+.dark .study-callout[data-variant="important"] {
+  --callout-accent: #c4b5fd;
+  --callout-background: #251f32;
+  --callout-border: #433553;
+}
+
+.dark .study-callout[data-variant="warning"] {
+  --callout-accent: #fcd34d;
+  --callout-background: #2b251a;
+  --callout-border: #4b3e26;
+}
+
+.dark .study-callout[data-variant="mistake"] {
+  --callout-accent: #fca5a5;
+  --callout-background: #2d2023;
+  --callout-border: #503338;
+}
+
+.dark .study-callout[data-variant="exam"] {
+  --callout-accent: #5eead4;
+  --callout-background: #172b2a;
+  --callout-border: #2b4744;
+}
+
+/* ========================================
+   Callout container
+======================================== */
+
+.study-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 16px;
+
+  background: var(--callout-background);
+  color: var(--study-description);
+
+  border: 1px solid var(--callout-border);
+  border-inline-start: 3px solid var(--callout-accent);
+  border-radius: 8px;
+
+  box-shadow: none;
+}
+
+/* ========================================
+   Variant icon
+======================================== */
+
+.study-callout-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 19px;
+  height: 19px;
+
+  margin-top: 2px;
+
+  flex-shrink: 0;
+
+  color: var(--callout-accent);
+}
+
+.study-callout-icon > svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.8;
+}
+
+/* ========================================
+   Content and title
+======================================== */
+
+.study-callout-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.study-callout-title {
+  margin-bottom: 5px;
+
+  color: var(--callout-accent);
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ========================================
+   Flexible callout body
+======================================== */
+
+.study-callout-body {
+  display: flow-root;
+  min-width: 0;
+
+  color: var(--study-description);
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75;
+
+  overflow-wrap: anywhere;
+}
+
+.study-callout-body > p {
+  margin: 0;
+}
+
+/* Spacing between block-level components.
+   Inline text stays in normal reading flow. */
+
+.study-callout-body
+  > :where(p, div, section, figure, ul, ol, pre, aside)
+  + :where(p, div, section, figure, ul, ol, pre, aside) {
+  margin-top: 12px;
+}
+
+.study-callout-body > * {
+  min-width: 0;
+}
+
+.study-callout-body > strong,
+.study-callout-body > p > strong {
+  color: var(--study-heading);
+  font-weight: 600;
+}
+
+/* ========================================
+   Inline programming code
+======================================== */
+
+.study-callout-body > code,
+.study-callout-body > p > code {
+  padding: 1px 4px;
+
+  background: var(--study-surface);
+  color: var(--callout-accent);
+
+  border: 1px solid var(--callout-border);
+  border-radius: 4px;
+
+  font-family:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  font-size: 0.87em;
+}
+
+/* ========================================
+   Native lists
+======================================== */
+
+.study-callout-body > ul,
+.study-callout-body > ol {
+  margin-bottom: 0;
+  padding-inline-start: 20px;
+}
+
+.study-callout-body > ul {
+  list-style-type: disc;
+}
+
+.study-callout-body > ol {
+  list-style-type: decimal;
+}
+
+.study-callout-body > ul > li + li,
+.study-callout-body > ol > li + li {
+  margin-top: 4px;
+}
+
+/* ========================================
+   Mobile responsiveness
+======================================== */
+
+@media (max-width: 639px) {
+  .study-callout {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .study-callout-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .study-callout-title {
+    font-size: 13px;
+  }
+
+  .study-callout-body {
+    font-size: 14px;
+  }
+}
