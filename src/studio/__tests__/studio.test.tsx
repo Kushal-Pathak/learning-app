@@ -58,7 +58,7 @@ describe("Studio editing", () => {
 
     render(<Studio />);
 
-    expect(screen.getByText(/No cards yet/)).toBeTruthy();
+    expect(screen.getByText(/No content yet/)).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Add card" }));
 
@@ -344,7 +344,7 @@ describe("Studio import and export", () => {
     saveDraft(original);
     render(<Studio />);
 
-    expect(screen.getByText(/cannot edit or preview blocks of type “quiz”/)).toBeTruthy();
+    expect(screen.getByText(/can’t be edited here: This app does not support this block type/)).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Export" }));
 

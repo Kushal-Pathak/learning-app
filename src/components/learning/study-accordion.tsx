@@ -23,6 +23,9 @@ export interface StudyAccordionProps {
   hideLabel?: string;
   showAnswerLabel?: boolean;
 
+  /** Heading level of the question; raise it for an accordion nested in another. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+
   className?: string;
 }
 
@@ -39,8 +42,11 @@ export function StudyAccordion({
   hideLabel = "Hide answer",
   showAnswerLabel = true,
 
+  headingLevel = 3,
+
   className,
 }: StudyAccordionProps) {
+  const Heading = `h${headingLevel}` as const;
   // Base UI's accordion works with arrays of open item values.
   const stateProps =
     open !== undefined
@@ -57,7 +63,11 @@ export function StudyAccordion({
     >
       <AccordionItem value="answer" className="study-accordion-item">
         {/* Question header */}
-        <AccordionTrigger className="study-accordion-trigger">
+        {/* Base UI's header is an h3; other levels replace the element. */}
+        <AccordionTrigger
+          className="study-accordion-trigger"
+          headerRender={headingLevel === 3 ? undefined : <Heading />}
+        >
           {number !== undefined && (
             <span className="study-accordion-number">{number}.</span>
           )}

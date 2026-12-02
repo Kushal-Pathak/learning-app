@@ -27,6 +27,51 @@
         "title": "Remember",
         "description": "A program does not talk to a device directly. It reads from and writes to streams, and the operating system connects each stream to a device."
       }
+    },
+    {
+      "id": "blk_4a7e19c0b35d82f6",
+      "type": "accordion",
+      "data": {
+        "question": "Why do programs use streams instead of devices?"
+      },
+      "children": [
+        {
+          "id": "blk_8f20d6b1c74e9a35",
+          "type": "card",
+          "data": {
+            "title": "Device independence",
+            "description": "The same printf() call can write to the screen, a file or another program, because the program only sees a stream."
+          }
+        },
+        {
+          "id": "blk_e61b3a9f05c2d847",
+          "type": "card",
+          "data": {
+            "title": "Buffering",
+            "description": "Streams collect data in memory and move it in larger pieces, which is much faster than handling one character at a time."
+          }
+        },
+        {
+          "id": "blk_27c9f4e8a1d6b053",
+          "type": "accordion",
+          "data": {
+            "question": "Need a hint about stderr?",
+            "showLabel": "Show hint",
+            "hideLabel": "Hide hint",
+            "showAnswerLabel": false
+          },
+          "children": [
+            {
+              "id": "blk_93d05b7e2f8a1c64",
+              "type": "card",
+              "data": {
+                "title": "Why a separate error stream?",
+                "description": "Errors go to stderr so they still reach the screen when normal output is redirected to a file."
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

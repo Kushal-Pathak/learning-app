@@ -388,6 +388,152 @@
 }
 
 /* ========================================
+   Nested blocks (inline tree)
+======================================== */
+
+/* Children sit under a guide line, inset a little per level. */
+.studio-children {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-width: 0;
+  padding-inline-start: 8px;
+
+  border-inline-start: 2px solid var(--study-border);
+}
+
+@media (min-width: 640px) {
+  .studio-children {
+    padding-inline-start: 12px;
+  }
+}
+
+/* Nested boxes are lighter so deep trees still fit on a phone. */
+.studio-block .studio-block {
+  padding: 10px;
+
+  background: var(--study-surface);
+
+  border-radius: 8px;
+}
+
+@media (min-width: 640px) {
+  .studio-block .studio-block {
+    padding: 14px;
+  }
+}
+
+.studio-block .studio-block-list,
+.studio-block .studio-blocks {
+  gap: 12px;
+}
+
+.studio-children-label {
+  margin: 0;
+
+  color: var(--study-description);
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Separates an accordion's form from the blocks inside it. */
+.studio-block-body + .studio-children {
+  margin-top: 4px;
+}
+
+.studio-empty-nested {
+  padding: 12px;
+
+  text-align: start;
+}
+
+.studio-collapsed-summary {
+  margin: 0;
+
+  color: var(--study-description);
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* Several fields per row need less space between headers and forms. */
+.studio-block-body {
+  min-width: 0;
+}
+
+/* ========================================
+   Form extras: number, checkboxes, button labels
+======================================== */
+
+.studio-input-number {
+  max-width: 8rem;
+}
+
+.studio-label-note {
+  color: var(--study-description);
+  font-weight: 400;
+}
+
+.studio-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 44px;
+
+  color: var(--study-heading);
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  cursor: pointer;
+}
+
+.studio-check input {
+  flex-shrink: 0;
+
+  width: 18px;
+  height: 18px;
+
+  accent-color: var(--study-accent);
+}
+
+.studio-check input:focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+}
+
+.studio-details > summary {
+  display: flex;
+  align-items: center;
+
+  min-height: 44px;
+
+  color: var(--study-heading);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.studio-details > summary:focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+}
+
+.studio-details > .studio-fields {
+  padding-bottom: 4px;
+}
+
+/* ========================================
    Dialog (restyles the shadcn primitive with study tokens)
 ======================================== */
 

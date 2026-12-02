@@ -145,18 +145,35 @@ A content document is versioned JSON. The studio exports it, and any page can re
   "title": "Introduction to streams",
   "blocks": [
     { "id": "blk_91c0e4a7b2d35f08", "type": "card",
-      "data": { "title": "What is a stream?", "description": "A stream is …" } }
+      "data": { "title": "What is a stream?", "description": "A stream is …" } },
+    { "id": "blk_4a7e19c0b35d82f6", "type": "accordion",
+      "data": { "question": "Why use streams?" },
+      "children": [
+        { "id": "blk_8f20d6b1c74e9a35", "type": "card",
+          "data": { "title": "Device independence", "description": "…" } }
+      ] }
   ]
 }
 ```
 
-- **Order** is the array order. Block `id`s are unique within the document.
-- **`type`** names the content (`card`), not a component. **`data`** holds content only: no class names or heading levels. The heading level depends on where content is shown, so it is a `ContentRenderer` prop (default 3).
-- **Block types**: only `card` exists. Its `title` and `description` are plain text; line breaks are kept and no markup is interpreted.
-- **Validation**: `parseDocument(value: unknown)` (`content/parse.ts`) never throws. It rejects a document whose envelope is wrong (format, version, id, title, `blocks` list, block `id`/`type`/`data`) with a specific message. Block data is checked when a block renders: an unsupported type or invalid data shows the authoring notice in its place, and the other blocks still render.
-- **Lossless**: fields and block types the app does not know are kept through parse, edit and export.
-- **Versions**: `CONTENT_VERSION` rises only for a breaking change; adding a block type does not. A document newer than the app is refused with a message. There are no migrations yet.
-- **Rendering**: `ContentRenderer` looks each block type up in the registry (`content/registry.ts`), which maps it to a parser and a render function. The studio preview and student pages use the same renderer.
+- **Order** is the array order, at every level. Block `id`s are unique across the whole document, nested blocks included.
+- **`type`** names the content (`card`), not a component. **`data`** holds content only: no class names or heading levels. The heading level depends on where content is shown, so it is a `ContentRenderer` prop (default 3), and each nesting level steps it down by one.
+- **`children`** is the ordered list of blocks inside a container. It is structure, so it sits beside `data`, not in it. `children` is a reserved field name on blocks; `childBlocks(block)` is the one way code reads it, so named slots for multi-part components could later be added beside it in one place.
+- **Block types**:
+  - `card`: `title` and `description` are plain text; line breaks are kept and no markup is interpreted.
+  - `accordion` (a container of cards and accordions): `question` (text), and optionally `number` (whole number from 1), `defaultOpen`, `showAnswerLabel` (true or false), `showLabel` and `hideLabel` (button labels; empty means the default).
+- **Nesting rules**: one function, `checkPlacement` (`content/registry.ts`), decides whether a block can be shown where it is. The renderer and the studio both use it.
+  - A container lists the types it may hold (`container.childTypes` in the registry); a block without `container` is a leaf.
+  - Blocks are shown up to `MAX_BLOCK_DEPTH` (4) levels deep.
+  - A block that breaks a rule (too deep, not allowed in its container, a leaf with children, an unknown type) shows the authoring notice and is kept unchanged.
+  - An accordion with an empty question or no children also shows the notice.
+- **Validation**: `parseDocument(value: unknown)` (`content/parse.ts`) never throws.
+  - It rejects a document whose structure is wrong, at any depth, with a message that names the block's position (for example `Block 2 › 1 repeats the id "x"`). Structure means format, version, id, title, the `blocks` list, each block's `id`/`type`/`data`, `children` that is a list of blocks, and unique IDs.
+  - It does not reject content nested deeper than the display limit, so a later version can raise the limit without older builds refusing its files.
+  - Block data and nesting rules are checked when a block renders.
+- **Lossless**: fields, block types and nested blocks the app does not know are kept through parse, edit and export.
+- **Versions**: `CONTENT_VERSION` rises only for a breaking change; adding a block type or `children` did not. Version 1 files without `children` are unchanged. A document newer than the app is refused with a message. There are no migrations yet.
+- **Rendering**: `ContentRenderer` walks the tree. For each block it applies the nesting rules, looks the type up in the registry (a parser and a render function), and hands a container its already rendered children. Every block has its own error boundary. The studio preview and student pages use the same renderer.
 
 To show static content on a page, import the JSON and pass it through `parseDocument`; do not trust the inferred JSON type. See `src/demo/content-demo.tsx`.
 
@@ -243,6 +260,7 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
   - Autosave does not save on mount, saves on a delay and when the tab is hidden, and pauses on a conflict with another tab.
   - Move and remove keep keyboard focus.
   - Import, export and restore are covered, including that an invalid import leaves the draft unchanged.
+  - Nested content: recursive parsing with positioned messages, every nesting rule in the renderer, heading levels per level, the tree operations (including structural sharing), building a four-level tree in the studio, the depth limit on add buttons, removing a container with or without its contents, focus after nested moves, collapse, and nested import and export round trips.
 - `src/test/setup.ts` registers Testing Library cleanup and stubs `ResizeObserver` and `matchMedia`.
 - Coverage focuses on behaviour: barrel exports, no callbacks on mount, answer normalisation, controlled and uncontrolled modes, invalid configuration, tab state retention, chart edge cases, animation timers, and the code runner's success, error, cancel and stale-result paths (with a test-only mock adapter).
 - Layout, scrolling, keyboard and theme behaviour were checked in a real browser during development. Those checks are not part of the repository; there is no end-to-end suite.
@@ -300,8 +318,8 @@ No automated accessibility audit runs in this repository, and no WCAG conformanc
 **Add a content block type**
 
 1. Create `src/content/blocks/<type>.tsx` exporting the block's data type and its `BlockDefinition`. `parse` checks stored data and must not throw. `render` maps data to study components.
-2. Add the type to `BlockDataMap` and `blockRegistry` in `content/registry.ts`.
-3. Add an editor form and an entry in `studio/block-editors.ts`. TypeScript reports a block type without an editor.
+2. Add the type to `BlockDataMap` and `blockRegistry` in `content/registry.ts`. For a container, add `container: { childTypes: [...] }` to its registry entry and render `context.children` where its content goes (the engine renders the children, one heading level down). Add it to the `childTypes` of any container that may hold it.
+3. Add an editor form and an entry in `studio/block-editors.ts`. TypeScript reports a block type without an editor. The studio adds the nested list, move, remove and collapse controls for containers itself.
 4. Add tests in `content/__tests__/` and `studio/__tests__/`, and update [Content documents](#content-documents).
 
 Content held in `ReactNode` props (rich text, nested components) needs a content model first; today every content field is plain text.
@@ -328,7 +346,8 @@ Run `npm run lint`, `npm test` and `npm run build`. Check new UI at 320px and de
 Existing inconsistencies, recorded so they are not mistaken for design:
 
 - `index.html` references `/favicon.svg`, which is not in `public/`.
-- Content documents support study cards with plain text only: no inline formatting, nested blocks or other components yet. Four of the nine hand-written `StudyCard`s could be expressed this way today.
+- Content documents support study cards and accordions (which nest), with plain text only: no inline formatting or other components yet. Blocks can be moved up and down within their own list, but not into or out of an accordion.
+- In nested accordions, closing an outer accordion resets the ones inside it, and each open panel is a named region for screen readers. Both are existing `StudyAccordion` behaviour.
 - The studio keeps one draft per browser and is open to anyone who can load the site (it changes only their own browser's storage).
 - An unknown hash on load silently opens the default lesson instead of a "page not found" message.
 
@@ -336,7 +355,8 @@ Existing inconsistencies, recorded so they are not mistaken for design:
 
 None of these are implemented. They are options, not commitments, roughly in the order they become worth doing as the course grows.
 
-- Define a content model for rich text and nested blocks, so more lessons can be authored as JSON instead of JSX. This is the main decision before content authoring can scale.
+- Define a content model for rich text (bold, inline code, links, terms), so more lessons can be authored as JSON instead of JSX. Nested blocks exist; rich text is the main remaining decision before content authoring can scale.
+- Let authors move blocks into and out of containers in the studio (indent and outdent buttons). Today "Keep its contents" when removing an accordion is the only way to lift blocks out.
 - Adopt a router through the existing `navigate` props once pages need URL parameters (such as course / unit / topic) or a "not found" page. `course/course.ts` already lists every page, so it can become the route table.
 - Load pages on demand (`React.lazy` for each lesson `Body` and showcase `Demo`) and `katex` / `highlight.js` only where used. Note the trade-off: today the whole course works offline once loaded; with on-demand loading, opening a new page needs the network unless the assets are cached.
 - Choose a deployment target (set Vite `base` if not served from the root), and decide whether production builds include the studio.

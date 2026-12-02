@@ -72,7 +72,7 @@ describe("documentReducer", () => {
   it("adds, renames and removes", () => {
     let state = doc(block("a"));
 
-    state = documentReducer(state, { type: "add", block: block("b") });
+    state = documentReducer(state, { type: "add", parentId: null, block: block("b") });
     state = documentReducer(state, { type: "rename", title: "Streams" });
 
     expect(ids(state)).toEqual(["a", "b"]);

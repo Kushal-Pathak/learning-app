@@ -22,13 +22,18 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   )
 }
 
+// Local addition to the generated file: `headerRender` sets the element of
+// the header wrapper (Base UI renders an h3 by default). See COMPONENTS.md.
 function AccordionTrigger({
   className,
   children,
+  headerRender,
   ...props
-}: AccordionPrimitive.Trigger.Props) {
+}: AccordionPrimitive.Trigger.Props & {
+  headerRender?: AccordionPrimitive.Header.Props["render"]
+}) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className="flex" render={headerRender}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(

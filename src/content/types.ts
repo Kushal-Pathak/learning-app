@@ -25,15 +25,35 @@ export const CONTENT_VERSION = 1;
 
 /**
  * One unit of content. `type` names the content ("card"), not a React
- * component; `data` holds content only, never presentation. Fields this app
- * does not know are kept, so import → edit → export loses nothing.
+ * component; `data` holds content only, never presentation. `children` is the
+ * ordered list of blocks inside a container block; it is structure, so it sits
+ * beside `data` rather than in it. Fields this app does not know are kept, so
+ * import → edit → export loses nothing.
+ *
+ * Written as an intersection because an optional `children` property
+ * conflicts with the JSON index signature in a single object type.
  */
 export type ContentBlock = {
   readonly id: string;
   readonly type: string;
   readonly data: JsonObject;
   readonly [extra: string]: JsonValue;
-};
+} & { readonly children?: readonly ContentBlock[] };
+
+/**
+ * Blocks are shown and edited up to this many levels deep (top level = 1).
+ * Deeper blocks are kept but show a notice; the parser does not reject them,
+ * so a later version may raise the limit without old builds refusing files.
+ */
+export const MAX_BLOCK_DEPTH = 4;
+
+/**
+ * A block's child blocks, in order (empty for a leaf). Every walk over the
+ * tree goes through this, so named slots could be added later in one place.
+ */
+export function childBlocks(block: ContentBlock): readonly ContentBlock[] {
+  return block.children ?? [];
+}
 
 /** A versioned, serialisable document. Array order is the block order. */
 export type ContentDocument = {
@@ -56,7 +76,12 @@ export type ParseResult =
 export type HeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /** Where a block is rendered. Presentation, so never stored in content. */
-export type BlockRenderContext = { readonly headingLevel: HeadingLevel };
+export type BlockRenderContext = {
+  readonly headingLevel: HeadingLevel;
+  /** The block's children, already rendered by the engine (containers only). */
+  readonly children: ReactNode;
+  readonly childCount: number;
+};
 
 export type DataResult<Data> =
   | { readonly ok: true; readonly data: Data }

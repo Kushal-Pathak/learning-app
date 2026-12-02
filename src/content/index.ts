@@ -6,12 +6,26 @@ export type { ContentRendererProps } from "./content-renderer";
 
 export { parseDocument } from "./parse";
 
-export { blockRegistry, isBlockType } from "./registry";
-export type { BlockDataMap, BlockRegistry, BlockType } from "./registry";
+export {
+  allowedChildTypes,
+  blockRegistry,
+  blockTypes,
+  checkPlacement,
+  isBlockType,
+  isContainer,
+} from "./registry";
+export type {
+  BlockDataMap,
+  BlockRegistry,
+  BlockType,
+  Placement,
+  RegistryEntry,
+} from "./registry";
 
+export type { AccordionData } from "./blocks/accordion";
 export type { CardData } from "./blocks/card";
 
-export { CONTENT_FORMAT, CONTENT_VERSION } from "./types";
+export { childBlocks, CONTENT_FORMAT, CONTENT_VERSION, MAX_BLOCK_DEPTH } from "./types";
 export type {
   BlockDefinition,
   BlockRenderContext,

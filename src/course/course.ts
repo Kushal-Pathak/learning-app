@@ -262,8 +262,8 @@ export const showcasePages: readonly Showcase[] = [
     title: "Content from JSON",
     href: "#showcase-content",
     description:
-      "Study cards rendered from a JSON file by the content engine, the same renderer the studio preview uses.",
-    components: ["StudyCard"],
+      "Study cards and nested accordions rendered from a JSON file by the content engine, the same renderer the studio preview uses.",
+    components: ["StudyCard", "StudyAccordion"],
     Demo: ContentDemo,
   },
 ];

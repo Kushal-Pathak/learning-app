@@ -17,10 +17,12 @@ export function ContentDemo() {
   return (
     <>
       <StudyParagraph>
-        The cards below are not written in JSX. They come from{" "}
+        The cards and accordions below are not written in JSX. They come from{" "}
         <StudyInlineCode>src/demo/content-sample.json</StudyInlineCode>, which
         the content engine validates and renders with{" "}
-        <StudyInlineCode>StudyCard</StudyInlineCode>. The{" "}
+        <StudyInlineCode>StudyCard</StudyInlineCode> and{" "}
+        <StudyInlineCode>StudyAccordion</StudyInlineCode>. The accordion
+        contains cards and another accordion. The{" "}
         <StudyLink href="/studio/">content studio</StudyLink> uses the same
         renderer for its preview and exports files in this format.
       </StudyParagraph>

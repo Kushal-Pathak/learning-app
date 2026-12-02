@@ -91,38 +91,9 @@ export function parseDocument(input: unknown): ParseResult {
     return fail("The document contains values that are not plain JSON, or is nested too deeply.");
   }
 
-  const seen = new Set<string>();
-  const parsed: ContentBlock[] = [];
+  const parsed = parseBlocks(blocks, "Block", new Set<string>());
 
-  for (const [index, block] of blocks.entries()) {
-    const where = `Block ${index + 1}`;
-
-    if (!isJsonObject(block)) {
-      return fail(`${where} is not an object.`);
-    }
-
-    const { id: blockId, type, data } = block;
-
-    if (typeof blockId !== "string" || blockId.trim() === "") {
-      return fail(`${where} needs a non-empty "id".`);
-    }
-
-    if (seen.has(blockId)) {
-      return fail(`${where} repeats the id "${blockId}". Every block id must be unique.`);
-    }
-
-    seen.add(blockId);
-
-    if (typeof type !== "string" || type.trim() === "") {
-      return fail(`${where} needs a "type".`);
-    }
-
-    if (!isJsonObject(data)) {
-      return fail(`${where} needs a "data" object.`);
-    }
-
-    parsed.push({ ...block, id: blockId, type, data });
-  }
+  if (!parsed.ok) return parsed;
 
   return {
     ok: true,
@@ -132,7 +103,75 @@ export function parseDocument(input: unknown): ParseResult {
       version: CONTENT_VERSION,
       id,
       title,
-      blocks: parsed,
+      blocks: parsed.blocks,
     },
   };
+}
+
+type BlocksResult =
+  | { readonly ok: true; readonly blocks: ContentBlock[] }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * Validates a list of blocks and, recursively, their `children`, for every
+ * block type (including ones this app does not know). `seen` collects ids
+ * across the whole tree. `path` names the list in messages, for example
+ * "Block 2 › 1".
+ */
+function parseBlocks(
+  raw: readonly unknown[],
+  path: string,
+  seen: Set<string>,
+): BlocksResult {
+  const parsed: ContentBlock[] = [];
+
+  for (const [index, block] of raw.entries()) {
+    const where = path === "Block" ? `Block ${index + 1}` : `${path} › ${index + 1}`;
+
+    if (!isJsonObject(block)) {
+      return { ok: false, message: `${where} is not an object.` };
+    }
+
+    // `children` is taken out of the spread and checked explicitly; copying
+    // it through would let an unchecked tree into a typed document.
+    const { id: blockId, type, data, children, ...rest } = block;
+
+    if (typeof blockId !== "string" || blockId.trim() === "") {
+      return { ok: false, message: `${where} needs a non-empty "id".` };
+    }
+
+    if (seen.has(blockId)) {
+      return {
+        ok: false,
+        message: `${where} repeats the id "${blockId}". Every block id must be unique.`,
+      };
+    }
+
+    seen.add(blockId);
+
+    if (typeof type !== "string" || type.trim() === "") {
+      return { ok: false, message: `${where} needs a "type".` };
+    }
+
+    if (!isJsonObject(data)) {
+      return { ok: false, message: `${where} needs a "data" object.` };
+    }
+
+    if (children === undefined) {
+      parsed.push({ ...rest, id: blockId, type, data });
+      continue;
+    }
+
+    if (!Array.isArray(children)) {
+      return { ok: false, message: `${where} has "children" that is not a list.` };
+    }
+
+    const nested = parseBlocks(children, where, seen);
+
+    if (!nested.ok) return nested;
+
+    parsed.push({ ...rest, id: blockId, type, data, children: nested.blocks });
+  }
+
+  return { ok: true, blocks: parsed };
 }

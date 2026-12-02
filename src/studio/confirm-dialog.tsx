@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import {
   Dialog,
@@ -18,11 +18,13 @@ export type ConfirmDialogProps = {
   onCancel: () => void;
   /** An extra, non-closing action, such as downloading the current draft. */
   secondaryAction?: { label: string; onClick: () => void };
+  /** A second way to proceed; the caller closes the dialog, as for confirm. */
+  alternateAction?: { label: string; onClick: () => void };
   /** Element to focus after closing; omit to return focus to the opener. */
   finalFocus?: () => HTMLElement | null | boolean;
 };
 
-/** Asks before a destructive action. Cancel is the safe default. */
+/** Asks before a destructive action. Cancel is the safe default and has focus. */
 export function ConfirmDialog({
   open,
   title,
@@ -31,8 +33,11 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   secondaryAction,
+  alternateAction,
   finalFocus,
 }: ConfirmDialogProps) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
   return (
     <Dialog
       open={open}
@@ -42,7 +47,12 @@ export function ConfirmDialog({
     >
       {/* Cancel, Escape and the backdrop close it, so the primitive's small
           corner close button (under the 44px target size) is not shown. */}
-      <DialogContent className="studio-dialog" showCloseButton={false} finalFocus={finalFocus}>
+      <DialogContent
+        className="studio-dialog"
+        showCloseButton={false}
+        initialFocus={cancelRef}
+        finalFocus={finalFocus}
+      >
         <DialogTitle className="studio-dialog-title">{title}</DialogTitle>
 
         <DialogDescription render={<div />} className="studio-dialog-description">
@@ -60,7 +70,15 @@ export function ConfirmDialog({
             </button>
           )}
 
-          <DialogClose className="studio-button">Cancel</DialogClose>
+          {alternateAction && (
+            <button type="button" className="studio-button" onClick={alternateAction.onClick}>
+              {alternateAction.label}
+            </button>
+          )}
+
+          <DialogClose ref={cancelRef} className="studio-button">
+            Cancel
+          </DialogClose>
 
           <button
             type="button"

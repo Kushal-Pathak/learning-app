@@ -23,7 +23,8 @@ import { PageHeader, useTheme } from "@/components/layout";
 import { StudyTabs } from "@/components/learning";
 import { ContentRenderer, type ContentDocument } from "@/content";
 
-import { BlockList } from "./block-list";
+import { describeCounts } from "./block-editors";
+import { BlockTreeEditor } from "./block-list";
 import { ConfirmDialog } from "./confirm-dialog";
 import {
   createEmptyDocument,
@@ -66,9 +67,8 @@ function useIsWide(): boolean {
 
 function describe(document: ContentDocument): string {
   const title = document.title.trim() || "Untitled document";
-  const count = document.blocks.length;
 
-  return `“${title}” (${count} ${count === 1 ? "card" : "cards"})`;
+  return `“${title}” (${describeCounts(document.blocks)})`;
 }
 
 const formatTime = (time: number) =>
@@ -126,7 +126,7 @@ export function Studio() {
       >
         <PageHeader
           title="Content studio"
-          description="Write study cards, preview them as learners will see them, and export them as JSON. Your draft is saved in this browser as you type."
+          description="Write study cards and accordions (which can hold cards and other accordions), preview them as learners will see them, and export them as JSON. Your draft is saved in this browser as you type."
         />
 
         {boot.status === "corrupt" ? (
@@ -244,10 +244,10 @@ function Editor({ boot }: { boot: Startable }) {
   const editPane = (
     <section aria-labelledby="studio-edit-title" className="min-w-0">
       <h2 id="studio-edit-title" className={wide ? "studio-pane-title" : "sr-only"}>
-        Cards
+        Content
       </h2>
 
-      <BlockList blocks={content.blocks} dispatch={dispatch} />
+      <BlockTreeEditor blocks={content.blocks} dispatch={dispatch} />
     </section>
   );
 

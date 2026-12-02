@@ -459,6 +459,7 @@ Practice components share one flow: answer → explicit check → result with te
 | `open`, `onOpenChange` | `boolean`, `(open) => void` | – (controlled) |
 | `showLabel` / `hideLabel` | `string` | `"Show answer"` / `"Hide answer"` |
 | `showAnswerLabel` | `boolean` | `true` |
+| `headingLevel` | `2–6` | `3` (the question's heading element; raise it for an accordion nested in other content) |
 
 ```tsx
 <StudyAccordion number={1} question="What is a stream?"><p>A sequence of data.</p></StudyAccordion>
@@ -626,10 +627,14 @@ result.ok
 | Export | Purpose |
 |---|---|
 | `parseDocument(value: unknown)` | Validates a document; returns `{ ok: true, document }` or `{ ok: false, message }`. Never throws. |
-| `ContentRenderer` | Props: `document`, `headingLevel?: 2–6` (`3`), `className?`. Renders blocks in order, spaced like page sections. A block it cannot show, or one that fails while rendering (each block has its own `ErrorBoundary`), renders the authoring notice; the rest still render. Renders nothing for an empty document. |
-| `blockRegistry`, `isBlockType` | The supported block types and their parse and render functions. Only `card` (rendered with `StudyCard`) exists. |
+| `ContentRenderer` | Props: `document`, `headingLevel?: 2–6` (`3`), `className?`. Renders blocks in order, spaced like page sections, and containers' children recursively, one heading level down per level. A block it cannot show, or one that fails while rendering (each block has its own `ErrorBoundary`), renders the authoring notice; the rest still render. Renders nothing for an empty document. |
+| `blockRegistry`, `isBlockType`, `blockTypes` | The supported block types (`card` → `StudyCard`, `accordion` → `StudyAccordion`) with their parse and render functions, and for containers the child types they allow. |
+| `checkPlacement`, `allowedChildTypes`, `isContainer`, `childBlocks`, `MAX_BLOCK_DEPTH` | The nesting rules, shared by the renderer and the studio. |
 
-A `card` block's `data` is `{ title: string, description: string }`. The description is plain text with line breaks kept. A card with an empty title shows the notice instead of a heading.
+- A `card` block's `data` is `{ title: string, description: string }`. The description is plain text with line breaks kept. A card with an empty title shows the notice instead of a heading.
+- An `accordion` block's `data` is `{ question: string, number?, defaultOpen?, showLabel?, hideLabel?, showAnswerLabel? }`, and its `children` are the cards and accordions in its answer.
+  - An accordion with an empty question or no children shows the notice.
+  - Changing `defaultOpen` remounts it, so the studio preview follows the setting.
 
 ## Shared UI primitives
 
@@ -657,6 +662,7 @@ Notes:
 
 - These are Base UI primitives, not Radix: the accordion takes array values, and custom elements are passed with `render={<… />}` instead of `asChild`.
 - Treat these files as generated. Restyle through the wrapping study component rather than editing them.
+- One deliberate local change: `AccordionTrigger` in `accordion.tsx` takes `headerRender`, passed to Base UI's `Accordion.Header` `render`, so `StudyAccordion` can set its heading level. Without it the header stays an `h3`. Re-apply it if the file is regenerated.
 
 ## Known limitations
 
