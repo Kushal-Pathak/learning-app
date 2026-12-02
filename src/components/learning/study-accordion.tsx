@@ -41,18 +41,17 @@ export function StudyAccordion({
 
   className,
 }: StudyAccordionProps) {
+  // Base UI's accordion works with arrays of open item values.
   const stateProps =
     open !== undefined
-      ? { value: open ? "answer" : "" }
-      : { defaultValue: defaultOpen ? "answer" : "" };
+      ? { value: open ? ["answer"] : [] }
+      : { defaultValue: defaultOpen ? ["answer"] : [] };
 
   return (
     <Accordion
-      type="single"
-      collapsible
       {...stateProps}
       onValueChange={(value) => {
-        onOpenChange?.(value === "answer");
+        onOpenChange?.(value.includes("answer"));
       }}
       className={cn("study-accordion w-full min-w-0", className)}
     >

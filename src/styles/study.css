@@ -1,4 +1,6 @@
 /* Import once after your existing Tailwind/shadcn stylesheet. */
+@import "./study-components.css";
+
 :root {
   --study-surface: #ffffff;
   --study-canvas: #f4f4f5;
@@ -13,6 +15,17 @@
   --study-accent-border: #bfdbfe;
   --study-hover: #f4f4f5;
   --study-shadow: 0 1px 2px rgb(0 0 0 / 2.5%);
+
+  /* Shared semantic colours (same values StudyQuiz uses). */
+  --study-success: #15803d;
+  --study-success-bg: #f0fdf4;
+  --study-success-border: #86c79a;
+  --study-error: #b91c1c;
+  --study-error-bg: #fef2f2;
+  --study-error-border: #f0a5a5;
+  --study-code-bg: #f4f4f5;
+  --study-mono:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 .dark {
   --study-surface: #18181b;
@@ -28,6 +41,14 @@
   --study-accent-border: #365985;
   --study-hover: #27272a;
   --study-shadow: none;
+
+  --study-success: #86efac;
+  --study-success-bg: #14291e;
+  --study-success-border: #3d8058;
+  --study-error: #fca5a5;
+  --study-error-bg: #351e22;
+  --study-error-border: #914e57;
+  --study-code-bg: #27272a;
 }
 
 /* ========================================
@@ -843,7 +864,13 @@
   }
 }
 
-html {
+/* Revealing an answer must never move the reader. Browser scroll anchoring
+   is therefore turned off for the page. The rule has to reach <body> as
+   well: with only <html>, Chrome still picked an anchor below the opened
+   panel and scrolled by the panel's height. */
+
+html,
+body {
   overflow-anchor: none;
 }
 

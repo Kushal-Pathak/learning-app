@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 
 import {
   AppShell,
@@ -16,9 +16,18 @@ import {
   StudyAccordion,
   StudyQuiz,
   StudyCallout,
+  StudyHeading,
+  StudyLink,
+  StudyParagraph,
 } from "@/components/learning";
 
 import { Button } from "@/components/ui/button";
+
+import { CodeDemo } from "@/demo/code-demo";
+import { DataDemo } from "@/demo/data-demo";
+import { PracticeDemo } from "@/demo/practice-demo";
+import { TypographyDemo } from "@/demo/typography-demo";
+import { VisualsDemo } from "@/demo/visuals-demo";
 
 // ========================================
 // Sample lessons
@@ -153,6 +162,97 @@ int main(void) {
 ];
 
 // ========================================
+// Component showcase pages
+// These are demo pages for the component library, not part of the syllabus.
+// ========================================
+
+type ShowcasePage = {
+  id: string;
+  title: string;
+  href: string;
+  description: string;
+  components: readonly string[];
+  Demo: ComponentType;
+};
+
+const showcasePages: readonly ShowcasePage[] = [
+  {
+    id: "showcase-typography",
+    title: "Typography and content",
+    href: "#showcase-typography",
+    description:
+      "Headings, paragraphs, inline code, links, dividers and quotations, with cards, lists and callouts.",
+    components: [
+      "StudyHeading",
+      "StudyParagraph",
+      "StudyInlineCode",
+      "StudyLink",
+      "StudyDivider",
+      "StudyQuote",
+      "StudyCard",
+      "StudyList",
+      "StudyCallout",
+    ],
+    Demo: TypographyDemo,
+  },
+  {
+    id: "showcase-visuals",
+    title: "Visual explanations",
+    href: "#showcase-visuals",
+    description:
+      "Figures, step-by-step procedures, formulas, tabs, worked examples, glossary terms and video.",
+    components: [
+      "StudyFigure",
+      "StudySteps",
+      "StudyFormula",
+      "StudyTabs",
+      "StudyExample",
+      "StudyTerm",
+      "StudyVideo",
+    ],
+    Demo: VisualsDemo,
+  },
+  {
+    id: "showcase-data",
+    title: "Charts, timelines and animation",
+    href: "#showcase-data",
+    description:
+      "Bar, line and scatter charts, a dated timeline and step-through animations.",
+    components: ["StudyChart", "StudyTimeline", "StudyAnimation"],
+    Demo: DataDemo,
+  },
+  {
+    id: "showcase-practice",
+    title: "Practice activities",
+    href: "#showcase-practice",
+    description:
+      "Reveal questions, multiple choice, fill in the blank, flashcards, matching, ordering and checklists.",
+    components: [
+      "StudyAccordion",
+      "StudyQuiz",
+      "StudyFillBlank",
+      "StudyFlashcard",
+      "StudyMatching",
+      "StudyReorder",
+      "StudyChecklist",
+    ],
+    Demo: PracticeDemo,
+  },
+  {
+    id: "showcase-code",
+    title: "Code practice",
+    href: "#showcase-code",
+    description:
+      "Read-only code blocks with and without output, and the editable code runner.",
+    components: ["CodeBlock", "StudyCodeRunner"],
+    Demo: CodeDemo,
+  },
+];
+
+// Previous / next navigation runs through the lessons, then the showcase.
+const allPages = [...lessons, ...showcasePages];
+
+// ========================================
 // Course structure
 // ========================================
 
@@ -173,8 +273,17 @@ const course: Course = {
       title: "Input and output",
       topics: lessons.filter((lesson) => lesson.unit === "03"),
     },
+    {
+      id: "showcase",
+      number: "UI",
+      title: "Component showcase (demo)",
+      topics: showcasePages,
+    },
   ],
 };
+
+// Units that belong to the sample syllabus (everything except the showcase).
+const syllabusUnits = course.units.filter((unit) => unit.id !== "showcase");
 
 // ========================================
 // Theme and navigation helpers
@@ -199,7 +308,7 @@ function getTheme(): Theme {
 function getPage() {
   const id = window.location.hash.slice(1);
 
-  return id === "overview" || lessons.some((lesson) => lesson.id === id)
+  return id === "overview" || allPages.some((entry) => entry.id === id)
     ? id
     : "formatted";
 }
@@ -791,15 +900,24 @@ export default function App() {
     };
   }, []);
 
-  const index = lessons.findIndex((lesson) => lesson.id === page);
+  const index = allPages.findIndex((entry) => entry.id === page);
 
-  const lesson = lessons[index];
+  const lesson = lessons.find((entry) => entry.id === page);
+
+  const showcase = showcasePages.find((entry) => entry.id === page);
+
+  const pageNavigation = (
+    <LessonNavigation
+      previous={index > 0 ? allPages[index - 1] : undefined}
+      next={allPages[index + 1]}
+    />
+  );
 
   return (
     <AppShell
       brand="Learn"
       course={course}
-      activeTopicId={lesson?.id}
+      activeTopicId={lesson?.id ?? showcase?.id}
       overviewActive={page === "overview"}
       theme={theme}
       onThemeChange={setTheme}
@@ -836,7 +954,7 @@ export default function App() {
               ]}
             />
 
-            {course.units.map((unit) => (
+            {syllabusUnits.map((unit) => (
               <StudyCard
                 key={unit.id}
                 title={`Unit ${unit.number} · ${unit.title}`}
@@ -871,8 +989,65 @@ export default function App() {
               />
             </StudyAccordion>
 
-            <LessonNavigation next={lessons[0]} />
+            {/* Index of every component and the page that demonstrates it */}
+
+            <section className="min-w-0 space-y-3">
+              <StudyHeading id="component-index">Component showcase</StudyHeading>
+
+              <StudyParagraph>
+                These demo pages show every learning component. They are not
+                part of the syllabus. The original components are also used
+                throughout the lesson{" "}
+                <StudyLink href="#formatted">
+                  Formatted input and output
+                </StudyLink>
+                .
+              </StudyParagraph>
+
+              <StudyTable
+                headers={["Demo page", "Components shown"]}
+                rows={showcasePages.map((entry) => [
+                  <StudyLink href={entry.href}>{entry.title}</StudyLink>,
+                  entry.components.join(", "),
+                ])}
+                ariaLabel="Component showcase index"
+              />
+            </section>
+
+            <LessonNavigation next={allPages[0]} />
           </div>
+        </>
+      )}
+
+      {/* ========================================
+          COMPONENT SHOWCASE PAGE
+      ======================================== */}
+
+      {showcase && (
+        <>
+          <PageHeader
+            title={showcase.title}
+            description={showcase.description}
+            eyebrow="COMPONENT SHOWCASE"
+            breadcrumbs={[
+              {
+                label: course.title,
+                href: course.overviewHref,
+              },
+              {
+                label: "Component showcase",
+              },
+              {
+                label: showcase.title,
+              },
+            ]}
+          />
+
+          <div key={showcase.id} className="min-w-0 space-y-8">
+            <showcase.Demo />
+          </div>
+
+          {pageNavigation}
         </>
       )}
 
@@ -1525,10 +1700,7 @@ if (ch != EOF) {
             )}
           </div>
 
-          <LessonNavigation
-            previous={index > 0 ? lessons[index - 1] : undefined}
-            next={lessons[index + 1]}
-          />
+          {pageNavigation}
         </>
       )}
     </AppShell>

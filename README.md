@@ -68,7 +68,16 @@ Open http://localhost:5173 and start coding.
 | `npm run dev` | Start development server |
 | `npm run build` | Build for production |
 | `npm run lint` | Check code quality |
+| `npm test` | Run unit tests |
 | `npm run preview` | Preview production build |
+
+## Learning Components
+
+This project includes a library of reusable study components (headings, figures, formulas, tabs, worked examples, quizzes, flashcards, charts and more) in `src/components/learning/`.
+
+- Documentation: [docs/study-components.md](docs/study-components.md)
+- Live demos: run `npm run dev` and open the "Component showcase (demo)" unit in the sidebar
+- Tests: `npm test`
 
 ## Adding shadcn/ui Components
 

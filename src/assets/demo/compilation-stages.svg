@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="170" viewBox="0 0 760 170" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <rect width="760" height="170" fill="#ffffff"/>
+  <g fill="#f4f4f5" stroke="#52525b" stroke-width="1.5">
+    <rect x="16" y="50" width="104" height="60" rx="6" fill="#ffffff"/>
+    <rect x="160" y="50" width="120" height="60" rx="6"/>
+    <rect x="320" y="50" width="104" height="60" rx="6"/>
+    <rect x="464" y="50" width="104" height="60" rx="6"/>
+    <rect x="608" y="50" width="136" height="60" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+  </g>
+  <g fill="#18181b" font-size="14" font-weight="600" text-anchor="middle">
+    <text x="68" y="78">Source file</text>
+    <text x="220" y="78">Preprocessor</text>
+    <text x="372" y="78">Compiler</text>
+    <text x="516" y="78">Linker</text>
+    <text x="676" y="78">Executable</text>
+  </g>
+  <g fill="#52525b" font-size="12" text-anchor="middle">
+    <text x="68" y="97">main.c</text>
+    <text x="220" y="97">expands #include</text>
+    <text x="372" y="97">object code</text>
+    <text x="516" y="97">adds libraries</text>
+    <text x="676" y="97">ready to run</text>
+  </g>
+  <g stroke="#52525b" stroke-width="1.5" fill="#52525b">
+    <path d="M120 80 H150" fill="none"/><path d="M150 75 L160 80 L150 85 Z"/>
+    <path d="M280 80 H310" fill="none"/><path d="M310 75 L320 80 L310 85 Z"/>
+    <path d="M424 80 H454" fill="none"/><path d="M454 75 L464 80 L454 85 Z"/>
+    <path d="M568 80 H598" fill="none"/><path d="M598 75 L608 80 L598 85 Z"/>
+  </g>
+  <text x="380" y="146" fill="#52525b" font-size="12" text-anchor="middle">Each stage takes the output of the stage before it.</text>
+</svg>
