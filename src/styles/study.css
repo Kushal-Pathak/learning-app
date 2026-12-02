@@ -1,0 +1,31 @@
+/* Import once after your existing Tailwind/shadcn stylesheet. */
+:root {
+  --study-surface: #ffffff;
+  --study-canvas: #f4f4f5;
+  --study-sidebar: #fafafa;
+  --study-heading: #09090b;
+  --study-description: #3f3f46;
+  --study-muted: #71717a;
+  --study-border: #e4e4e7;
+  --study-button-border: #d4d4d8;
+  --study-accent: #1d4ed8;
+  --study-accent-bg: #eff6ff;
+  --study-accent-border: #bfdbfe;
+  --study-hover: #f4f4f5;
+  --study-shadow: 0 1px 2px rgb(0 0 0 / 2.5%);
+}
+.dark {
+  --study-surface: #18181b;
+  --study-canvas: #101012;
+  --study-sidebar: #141416;
+  --study-heading: #fafafa;
+  --study-description: #c4c4cc;
+  --study-muted: #a1a1aa;
+  --study-border: #303036;
+  --study-button-border: #45454d;
+  --study-accent: #bfdbfe;
+  --study-accent-bg: #192b45;
+  --study-accent-border: #365985;
+  --study-hover: #27272a;
+  --study-shadow: none;
+}
