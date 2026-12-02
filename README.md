@@ -1,94 +1,69 @@
-# React TS Tailwind shadcn Starter
+# Learning App
 
-A minimal, preconfigured React starter repository with TypeScript, Vite, Tailwind CSS and shadcn/ui. Follow the steps below to create an independent project without repeating the initial setup.
+A browser-based learning platform with a library of reusable study components. The sample course is C programming; the components work for any subject.
+
+## Features
+
+- Course shell with sidebar navigation, breadcrumbs, previous / next links, and light and dark themes
+- Content components: headings, cards, callouts, lists, steps, tables, code blocks, formulas, figures, charts, video, timelines, tabs and worked examples
+- Practice components: multiple choice, fill in the blank, flashcards, matching, ordering, checklists and reveal-on-demand answers
+- Responsive from 320px to desktop, keyboard accessible
+- Runs entirely in the browser: no backend, accounts or tracking
+
+Running learner code is not available: the code editor component needs an execution service that this project does not include.
 
 ## Tech Stack
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS v4
-- shadcn/ui (Base UI + Nova)
-- Lucide Icons
-- ESLint
+React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui on Base UI, Lucide icons, KaTeX, highlight.js, Vitest.
 
 ## Getting Started
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Kushal-Pathak/react-ts-tailwind-shadcn-starter.git my-app
-cd my-app
-```
-
-### 2. Remove the original Git history and remote
-
-macOS/Linux:
-
-```bash
-rm -rf .git
-```
-
-Windows (PowerShell):
-
-```powershell
-Remove-Item -Recurse -Force .git
-```
-
-### 3. Initialize a new Git repository
-
-```bash
-git init -b main
-```
-
-### 4. Rename the project
-
-```bash
-npm pkg set name="my-app"
-```
-
-### 5. Install dependencies
+Prerequisites: Node.js 22.12 or newer, and npm.
 
 ```bash
 npm install
-```
-
-### 6. Start the development server
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:5173 and start coding.
+Then open the address printed in the terminal (by default http://localhost:5173).
 
-## Available Scripts
+No environment variables are required.
+
+## Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm run lint` | Check code quality |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
 | `npm test` | Run unit tests |
-| `npm run preview` | Preview production build |
 
-## Learning Components
+## Project Structure
 
-This project includes a library of reusable study components (headings, figures, formulas, tabs, worked examples, quizzes, flashcards, charts and more) in `src/components/learning/`.
-
-- Documentation: [docs/study-components.md](docs/study-components.md)
-- Live demos: run `npm run dev` and open the "Component showcase (demo)" unit in the sidebar
-- Tests: `npm test`
-
-## Adding shadcn/ui Components
-
-```bash
-npx shadcn@latest add button card dialog
+```
+src/
+  App.tsx              Course data, theme, routing, pages
+  components/
+    layout/            App shell, sidebar, page header, lesson navigation
+    learning/          Study components and their tests
+    ui/                shadcn/ui primitives
+  demo/                Component showcase pages
+  styles/              Design tokens and component styles
+docs/                  Project documentation
 ```
 
-## Path Aliases
-
-Use `@/` to import files from the `src/` directory.
+Import from `src/` with the `@/` alias:
 
 ```tsx
-import { Button } from "@/components/ui/button";
+import { StudyQuiz } from "@/components/learning";
 ```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, routing, state, and how to extend the app
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): colours, typography, spacing and UI conventions
+- [docs/COMPONENTS.md](docs/COMPONENTS.md): every component with its props and examples
+- [AGENTS.md](AGENTS.md): rules for coding agents working in this repository
+
+Live demos of every component are in the app, under "Component showcase (demo)" in the sidebar.

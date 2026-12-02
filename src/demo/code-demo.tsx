@@ -68,7 +68,7 @@ export function CodeDemo() {
             items={[
               "The host passes a runCode adapter that sends the code to an isolated runner.",
               "The runner, not the browser, must enforce time, memory and output limits.",
-              "Setup details are in docs/study-components.md.",
+              "Setup details are in docs/COMPONENTS.md.",
             ]}
           />
         </StudyCallout>
